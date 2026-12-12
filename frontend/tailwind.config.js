@@ -1,0 +1,57 @@
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: ['./index.html', './src/**/*.{js,jsx}'],
+  theme: {
+    extend: {
+      colors: {
+        ink: '#0E1116',
+        'on-ink': '#FFFFFF',
+        'light-primary': '#003366',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0B4A8B',
+        'light-on-primary-container': '#EBF4FF',
+        'light-secondary-container': '#CDDDFE',
+        'light-on-secondary-container': '#1E3A5F',
+        'light-error': '#BA1A1A',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-surface': '#CFE2FF',
+        'light-surface-wave': '#A3C6FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F6FF',
+        'light-surface-container': '#E3EEFF',
+        'light-surface-container-high': '#D6E5FF',
+        'light-on-surface': '#191C1E',
+        'light-on-surface-variant': '#424750',
+        'light-outline-variant': '#C2C6D2',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#166534',
+      },
+      fontFamily: {
+        headline: ['Alatsi', 'sans-serif'],
+        body: ['Instrument Sans', 'sans-serif'],
+        label: ['Instrument Sans', 'sans-serif'],
+        mono: ['Source Code Pro', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px' }],
+        'body-md': ['14px', { lineHeight: '20px' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px' }],
+        'mono-md': ['13px', { lineHeight: '18px' }],
+      },
+      borderRadius: {
+        sm: '8px',
+        md: '16px',
+        xl: '24px',
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+      },
+    },
+  },
+  plugins: [],
+}
