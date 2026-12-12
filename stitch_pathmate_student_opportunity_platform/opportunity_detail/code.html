@@ -1,0 +1,396 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Opportunity Detail — PATHMATE</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#166534',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#92400E',
+        'ink': '#0E1116',
+        'on-ink': '#FFFFFF',
+        'light-primary': '#003366',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0B4A8B',
+        'light-on-primary-container': '#EBF4FF',
+        'light-secondary': '#4F5F7A',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#CDDDFE',
+        'light-on-secondary-container': '#1E3A5F',
+        'light-tertiary': '#572500',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#7A3700',
+        'light-on-tertiary-container': '#FFEDE5',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#CFE2FF',
+        'light-on-background': '#0F172A',
+        'light-surface': '#CFE2FF',
+        'light-surface-wave': '#A3C6FF',
+        'light-surface-dim': '#B4CEFA',
+        'light-surface-bright': '#EBF3FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F6FF',
+        'light-surface-container': '#E3EEFF',
+        'light-surface-container-high': '#D6E5FF',
+        'light-surface-container-highest': '#C6DAFF',
+        'light-on-surface': '#191C1E',
+        'light-surface-variant': '#DEE2EE',
+        'light-on-surface-variant': '#424750',
+        'light-outline': '#737781',
+        'light-outline-variant': '#C2C6D2',
+        'light-inverse-surface': '#2E3132',
+        'light-inverse-on-surface': '#F0F1F3',
+        'light-inverse-primary': '#A7C8FF',
+        'dark-primary': '#A7C8FF',
+        'dark-on-primary': '#003061',
+        'dark-primary-container': '#0B4A8B',
+        'dark-on-primary-container': '#EBF4FF',
+        'dark-secondary': '#B6C7E7',
+        'dark-on-secondary': '#20314A',
+        'dark-secondary-container': '#374762',
+        'dark-on-secondary-container': '#EBF1FF',
+        'dark-tertiary': '#FFB68B',
+        'dark-on-tertiary': '#522300',
+        'dark-tertiary-container': '#7A3700',
+        'dark-on-tertiary-container': '#FFEDE5',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#111415',
+        'dark-on-background': '#E1E2E4',
+        'dark-surface': '#111415',
+        'dark-surface-dim': '#111415',
+        'dark-surface-bright': '#37393B',
+        'dark-surface-container-lowest': '#0C0F10',
+        'dark-surface-container-low': '#191C1E',
+        'dark-surface-container': '#1D2022',
+        'dark-surface-container-high': '#282A2C',
+        'dark-surface-container-highest': '#323537',
+        'dark-on-surface': '#E1E2E4',
+        'dark-surface-variant': '#424750',
+        'dark-on-surface-variant': '#C2C6D2',
+        'dark-outline': '#8C919B',
+        'dark-outline-variant': '#424750',
+        'dark-inverse-surface': '#E1E2E4',
+        'dark-inverse-on-surface': '#2E3132',
+        'dark-inverse-primary': '#2B5FA1',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Alatsi"', 'sans-serif'],
+        'headline': ['"Alatsi"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '52px', letterSpacing: '-1px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alatsi&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-light-surface relative overflow-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Expressive Organic Wave Background -->
+    <svg aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 w-full h-[980px] text-light-surface-wave" viewBox="0 0 1440 980" fill="none" preserveAspectRatio="none">
+      <path d="M-120 200 C 160 40, 320 460, 580 300 C 820 150, 960 620, 1240 340 C 1380 200, 1480 90, 1560 140" stroke="currentColor" stroke-width="190" stroke-linecap="round"></path>
+      <circle cx="1320" cy="760" r="240" fill="currentColor" opacity="0.65"></circle>
+      <circle cx="110" cy="860" r="180" fill="currentColor" opacity="0.45"></circle>
+    </svg>
+
+    <!-- Shared App Shell Header -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-6">
+        <div class="flex items-center gap-8">
+          <a href="../dashboard/Dashboard.html" class="flex items-center gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary rounded-full">
+            <span class="w-8 h-8 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">route</span>
+            </span>
+            <span class="font-headline text-title-lg text-light-on-surface tracking-tight" data-design-text-token="title-lg">PATHMATE</span>
+          </a>
+
+          <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-1">
+            <a href="../dashboard/Dashboard.html" class="px-3.5 py-2 rounded-full font-label text-label-lg text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-lg">Dashboard</span>
+            </a>
+            <a href="../discover-opportunity/DiscoverOpportunity.html" aria-current="page" class="px-3.5 py-2 rounded-full font-label text-label-lg bg-light-primary text-light-on-primary transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-lg">Discover</span>
+            </a>
+            <a href="../application-team-management/ApplicationTeamManagement.html" class="px-3.5 py-2 rounded-full font-label text-label-lg text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-lg">My Teams</span>
+            </a>
+            <a href="../goal-planner/GoalPlanner.html" class="px-3.5 py-2 rounded-full font-label text-label-lg text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-lg">Goal Planner</span>
+            </a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <a href="../create-edit-opportunity/CreateEditOpportunity.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-ink text-on-ink font-label text-label-lg hover:bg-light-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg">Create Opportunity</span>
+          </a>
+
+          <a href="../profile-skill/ProfileSkill.html" class="flex items-center gap-2.5 pl-1.5 pr-3 py-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-low hover:bg-light-surface-container transition-colors duration-state-change ease-state-change">
+            <span class="w-7 h-7 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md flex items-center justify-center">RP</span>
+            <span class="hidden sm:inline font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Raka Pratama</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-6 py-8 flex flex-col gap-6">
+
+      <!-- Contextual Back Navigation -->
+      <div class="flex items-center justify-between gap-4">
+        <a href="../discover-opportunity/DiscoverOpportunity.html" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change shadow-sm">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
+          <span data-design-text-token="label-md">Back to Discover</span>
+        </a>
+        <span class="font-mono text-mono-md text-light-on-surface-variant tabular-nums" data-design-text-token="mono-md">OPP-2026-019</span>
+      </div>
+
+      <!-- Featured Cobalt Opportunity Hero Card -->
+      <section class="bg-light-primary-container text-light-on-primary rounded-xl p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center shadow-md relative overflow-hidden">
+        <svg aria-hidden="true" class="pointer-events-none absolute -right-16 -top-16 w-72 h-72 text-light-on-primary opacity-10" viewBox="0 0 200 200" fill="none">
+          <circle cx="100" cy="100" r="90" fill="currentColor"></circle>
+        </svg>
+
+        <div class="lg:col-span-8 flex flex-col gap-4 relative z-10">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="px-3 py-1 rounded-full bg-light-surface-container-lowest/15 text-light-on-primary border border-light-on-primary/25 font-label text-label-md" data-design-text-token="label-md">Hackathon</span>
+            <span class="px-3 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-md" data-design-text-token="label-md">OPEN</span>
+            <span class="px-3 py-1 rounded-full bg-ink/40 text-light-on-primary font-mono text-mono-md tabular-nums" data-design-text-token="mono-md">Due 24 Dec 2026</span>
+          </div>
+
+          <h1 class="font-headline text-display-lg text-light-on-primary text-balance" data-design-text-token="display-lg">
+            GEMASTIK XIX — Smart Campus IoT
+          </h1>
+
+          <div class="flex flex-wrap items-center gap-4 text-light-on-primary-container">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md flex items-center justify-center">NK</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Posted by Nadia Kusuma · Information Technology ITS</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 relative z-10 bg-ink/80 border border-light-on-primary/20 rounded-md p-5 flex flex-col gap-3 text-on-ink">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-md text-light-on-primary-container" data-design-text-token="label-md">TEAM CAPACITY</span>
+            <span class="font-mono text-mono-md text-on-ink tabular-nums" data-design-text-token="mono-md">2 / 4 filled</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-light-surface-container-lowest/20 overflow-hidden">
+            <div class="h-full w-1/2 bg-success-container rounded-full"></div>
+          </div>
+          <p class="font-body text-body-sm text-light-on-primary-container tabular-nums" data-design-text-token="body-sm">
+            2 remaining slots open for Frontend &amp; UI/UX partners.
+          </p>
+        </div>
+      </section>
+
+      <!-- Asymmetric 8 / 4 Detail Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Left 8 Columns: Brief, Required Skills, Current Team -->
+        <div class="lg:col-span-8 flex flex-col gap-6">
+
+          <!-- Project Overview -->
+          <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden shadow-sm">
+            <header class="bg-light-surface-container-low px-6 py-4 border-b border-light-surface-container-high flex items-center justify-between gap-2">
+              <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Opportunity Overview</h2>
+              <span class="material-symbols-outlined text-light-primary text-[20px]" aria-hidden="true">description</span>
+            </header>
+            <div class="p-6 flex flex-col gap-4">
+              <p class="font-body text-body-lg text-light-on-surface text-pretty" data-design-text-token="body-lg">
+                We are forming a 4-student interdisciplinary team for GEMASTIK XIX (Smart City &amp; IoT division). Our prototype monitors real-time electricity and HVAC usage across campus engineering laboratories to help reduce peak energy waste.
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                <div class="p-4 rounded-sm bg-light-surface-container-low border border-light-surface-container-high flex flex-col gap-1">
+                  <span class="font-label text-label-md text-light-primary" data-design-text-token="label-md">Target Deliverable</span>
+                  <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Working web dashboard + ESP32 sensor demo</span>
+                </div>
+                <div class="p-4 rounded-sm bg-light-surface-container-low border border-light-surface-container-high flex flex-col gap-1">
+                  <span class="font-label text-label-md text-light-primary" data-design-text-token="label-md">Weekly Commitment</span>
+                  <span class="font-body text-body-md text-light-on-surface tabular-nums" data-design-text-token="body-md">6–8 hours/week · Hybrid at Tower 2 ITS</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Required Skills & Match -->
+          <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden shadow-sm">
+            <header class="bg-light-surface-container-low px-6 py-4 border-b border-light-surface-container-high flex items-center justify-between gap-2">
+              <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Required Skills</h2>
+              <span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-md" data-design-text-token="label-md">2 of 3 skills match your profile</span>
+            </header>
+            <div class="p-6 flex flex-wrap gap-2.5">
+              <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md" data-design-text-token="label-md">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check_circle</span>
+                React.js (Matched)
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md" data-design-text-token="label-md">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check_circle</span>
+                Node.js (Matched)
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-md" data-design-text-token="label-md">
+                IoT / MQTT
+              </span>
+            </div>
+          </section>
+
+          <!-- Current Team Members -->
+          <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden shadow-sm">
+            <header class="bg-light-surface-container-low px-6 py-4 border-b border-light-surface-container-high flex items-center justify-between gap-2">
+              <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Current Team Roster</h2>
+              <span class="font-mono text-mono-md text-light-on-surface-variant tabular-nums" data-design-text-token="mono-md">2/4 members</span>
+            </header>
+            <div class="p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="p-4 rounded-sm bg-light-surface-container-low border border-light-surface-container-high flex items-center gap-3">
+                <span class="w-10 h-10 rounded-full bg-light-primary-container text-light-on-primary font-label text-label-md flex items-center justify-center shrink-0">NK</span>
+                <div class="flex flex-col">
+                  <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Nadia Kusuma</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Owner · IoT &amp; System Lead</span>
+                </div>
+              </div>
+              <div class="p-4 rounded-sm bg-light-surface-container-low border border-light-surface-container-high flex items-center gap-3">
+                <span class="w-10 h-10 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md flex items-center justify-center shrink-0">BS</span>
+                <div class="flex flex-col">
+                  <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Bagus Saputra</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Embedded Hardware Engineer</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+        </div>
+
+        <!-- Right 4 Columns: Apply as Partner Form -->
+        <aside class="lg:col-span-4 flex flex-col gap-6">
+          <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden shadow-sm">
+            <header class="bg-light-surface-container-low px-6 py-4 border-b border-light-surface-container-high flex items-center justify-between gap-2">
+              <h2 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Apply as Partner</h2>
+              <span class="material-symbols-outlined text-light-primary text-[20px]" aria-hidden="true">person_add</span>
+            </header>
+
+            <form id="apply-form" class="p-6 flex flex-col gap-4">
+              <label class="flex flex-col gap-1.5">
+                <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Preferred Team Role</span>
+                <select class="w-full px-3.5 py-2.5 rounded-sm bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                  <option value="Frontend Developer">Frontend Developer (React)</option>
+                  <option value="UI/UX Designer">UI/UX &amp; Prototyping</option>
+                  <option value="Backend Developer">Backend API (Express/Prisma)</option>
+                </select>
+              </label>
+
+              <label class="flex flex-col gap-1.5">
+                <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Why you are a great fit</span>
+                <textarea rows="4" placeholder="Share your relevant project experience or how you can contribute to the prototype..." class="w-full px-3.5 py-2.5 rounded-sm bg-light-surface-container-low border border-light-outline-variant text-light-on-surface placeholder:text-light-on-surface-variant font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary"></textarea>
+              </label>
+
+              <button id="submit-app-btn" type="button" class="w-full py-3 px-4 rounded-full bg-ink text-on-ink font-label text-label-lg hover:bg-light-primary transition-colors duration-state-change ease-state-change">
+                <span data-design-text-token="label-lg">Submit Partner Application</span>
+              </button>
+
+              <p id="apply-status" class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">
+                Status starts as PENDING. You cannot submit duplicate applications for the same opportunity.
+              </p>
+            </form>
+          </section>
+        </aside>
+
+      </div>
+
+    </main>
+
+    <!-- Shared App Shell Footer -->
+    <footer class="relative z-10 border-t border-light-outline-variant bg-light-surface-container-lowest">
+      <div class="max-w-7xl mx-auto px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+        <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+          PATHMATE — Student Growth &amp; Opportunity Platform
+        </p>
+        <p class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">
+          Discover · Plan · Connect
+        </p>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    document.getElementById('submit-app-btn').addEventListener('click', function () {
+      var btn = this;
+      btn.disabled = true;
+      btn.classList.remove('bg-ink', 'hover:bg-light-primary');
+      btn.classList.add('bg-success-container', 'text-on-success-container', 'cursor-default');
+      btn.querySelector('span').textContent = 'Application Submitted (PENDING)';
+      document.getElementById('apply-status').textContent = 'Your application is now PENDING review by Nadia Kusuma.';
+    });
+  </script>
+
+
+</body></html>
