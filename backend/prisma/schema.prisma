@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum SkillLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+model User {
+  id           String      @id @default(uuid()) @db.Uuid
+  fullName     String
+  email        String      @unique
+  passwordHash String
+  nrp          String?     @unique
+  department   String?
+  semester     Int         @default(1)
+  bio          String?     @db.VarChar(500)
+  portfolioUrl String?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  skills       UserSkill[]
+}
+
+model Skill {
+  id    String      @id @default(uuid()) @db.Uuid
+  name  String      @unique
+  users UserSkill[]
+}
+
+model UserSkill {
+  userId    String     @db.Uuid
+  skillId   String     @db.Uuid
+  level     SkillLevel @default(BEGINNER)
+  createdAt DateTime   @default(now())
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skill     Skill      @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@id([userId, skillId])
+}
