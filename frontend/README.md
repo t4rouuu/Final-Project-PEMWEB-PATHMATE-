@@ -1,10 +1,10 @@
-# PATHMATE — User Management frontend
+# PATHMATE frontend
 
-Frontend React untuk modul Anggota 1, melanjutkan mockup pada `stitch_pathmate_student_opportunity_platform/login_register/code.html` dan `profile_skill/code.html`.
+Frontend React untuk User Management dan Opportunity Management, melanjutkan mockup pada folder `stitch_pathmate_student_opportunity_platform/`.
 
 ## Struktur sumber
 
-- `src/pages/` — halaman Login/Register dan Profile/Skills.
+- `src/pages/` — halaman Login/Register, Profile/Skills, dan discovery/kesempatan/lamaran.
 - `src/components/` — komponen yang dipakai ulang.
 - `src/services/api.js` — request Fetch API ke backend.
 - `src/styles/` — stylesheet Tailwind.
@@ -22,7 +22,7 @@ Atur `VITE_API_BASE_URL` di `.env` sesuai alamat API Express kelompok. Nilai def
 
 ## Kontrak API yang digunakan
 
-Semua request JSON. Endpoint profil dan skill membutuhkan `Authorization: Bearer <JWT>`.
+Semua request JSON. Endpoint profil, skill, kesempatan, dan lamaran membutuhkan `Authorization: Bearer <JWT>`.
 
 | Method | Endpoint | Request / response utama |
 | --- | --- | --- |
@@ -33,6 +33,13 @@ Semua request JSON. Endpoint profil dan skill membutuhkan `Authorization: Bearer
 | `GET` | `/skills` | Daftar skill `{ id, name }[]` atau `{ data: [...] }` |
 | `POST` | `/users/me/skills` | `{ skillId, level }` → skill yang ditambahkan |
 | `DELETE` | `/users/me/skills/:skillId` | Menghapus skill milik pengguna saat ini |
+| `GET` | `/opportunities` | Discovery dengan pencarian, filter kategori/skill, dan `mine=true` |
+| `POST` | `/opportunities` | `{ title, description, category, requiredSkills?, location?, deadline?, maxMembers? }` |
+| `GET` | `/opportunities/:id` | Membaca detail dan status lamaran pengguna |
+| `PATCH` / `DELETE` | `/opportunities/:id` | Mengubah atau menghapus kesempatan milik sendiri |
+| `GET` | `/opportunities/:id/applications` | Melihat pelamar pada kesempatan milik sendiri |
+| `POST` | `/opportunities/:id/applications` | `{ message? }` → mengirim lamaran |
+| `GET` | `/applications/me` | Melihat lamaran yang dikirim pengguna |
 
 Error API sebaiknya menggunakan `{ message, errors? }`; `errors` dapat memetakan nama field ke pesan validasi. Endpoint, nama field, dan bentuk response dapat disesuaikan bersama anggota backend melalui `src/services/api.js`.
 

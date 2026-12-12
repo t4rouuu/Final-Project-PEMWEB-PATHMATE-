@@ -1,6 +1,6 @@
-# PATHMATE — User Management API
+# PATHMATE API
 
-Backend ini menangani register/login, profil mahasiswa, katalog skill, dan skill milik pengguna. Database memakai PostgreSQL dan Prisma.
+Backend ini menangani register/login, profil mahasiswa, katalog skill, kesempatan, dan lamaran. Database memakai PostgreSQL dan Prisma.
 
 ## Menjalankan secara lokal
 
@@ -41,9 +41,11 @@ API berjalan pada `http://localhost:3000`; cek `http://localhost:3000/api/health
 4. Pertahankan parameter SSL dari connection string Neon, biasanya `sslmode=require`. Jangan kirim atau commit isi `.env`.
 5. Jalankan migrasi, seed, dan server seperti langkah di atas.
 
+Untuk database yang sudah memiliki riwayat migrasi dari anggota lain, jangan membuat ulang migrasi `init`. Setelah menyatukan schema dan folder migrasi tim, jalankan `npx prisma migrate deploy` dari folder `backend` untuk menerapkan migrasi yang belum dijalankan.
+
 ## Endpoint
 
-Semua endpoint berada di bawah `/api`. Endpoint profil dan skill memerlukan header `Authorization: Bearer <JWT>`.
+Semua endpoint berada di bawah `/api`. Endpoint profil, skill, kesempatan, dan lamaran memerlukan header `Authorization: Bearer <JWT>`.
 
 | Method | Path | Keterangan |
 | --- | --- | --- |
@@ -54,7 +56,15 @@ Semua endpoint berada di bawah `/api`. Endpoint profil dan skill memerlukan head
 | `GET` | `/api/skills` | Mengambil katalog skill |
 | `POST` | `/api/users/me/skills` | Menambahkan skill dan level ke profil |
 | `DELETE` | `/api/users/me/skills/:skillId` | Menghapus skill dari profil |
+| `GET` | `/api/opportunities` | Discovery; mendukung `q`, `category`, `skill`, dan `mine=true` |
+| `POST` | `/api/opportunities` | Membuat kesempatan |
+| `GET` | `/api/opportunities/:id` | Detail kesempatan dan status lamaran pengguna |
+| `PATCH` | `/api/opportunities/:id` | Mengubah kesempatan milik sendiri |
+| `DELETE` | `/api/opportunities/:id` | Menghapus kesempatan milik sendiri |
+| `GET` | `/api/opportunities/:id/applications` | Melihat lamaran masuk (pemilik saja) |
+| `POST` | `/api/opportunities/:id/applications` | Mengirim lamaran |
+| `GET` | `/api/applications/me` | Melihat lamaran pengguna saat ini |
 
-`User`, `Skill`, dan `UserSkill` adalah bagian schema Anggota 1. Gabungkan model ini ke Prisma schema utama kelompok sebelum migrasi bersama dengan model Opportunity, Application, TeamMember, Goal, Task, dan ActivityLog.
+`User`, `Skill`, dan `UserSkill` adalah bagian schema Anggota 1. Modul Opportunity menambahkan model `Opportunity` dan `Application` ke schema yang sama. Status lamaran dibaca di modul ini; perubahan status persetujuan dan pembuatan anggota tim perlu dikoordinasikan dengan Anggota 3. Gabungkan schema serta migrasi dengan anggota lain sebelum menerapkannya ke database Neon bersama.
 
 Untuk sambungan frontend, atur `VITE_API_BASE_URL=http://localhost:3000/api` pada `frontend/.env`.

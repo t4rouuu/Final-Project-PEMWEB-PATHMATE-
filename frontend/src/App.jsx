@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import LoginPage from './pages/LoginPage.jsx'
 import ProfilePage from './pages/ProfilePage.jsx'
+import OpportunitiesPage from './pages/OpportunitiesPage.jsx'
 
 export default function App() {
   const [token, setToken] = useState(
@@ -26,7 +27,7 @@ export default function App() {
     <Routes>
       <Route
         path="/login"
-        element={token ? <Navigate to="/profile" replace /> : <LoginPage onLogin={login} />}
+        element={token ? <Navigate to="/opportunities" replace /> : <LoginPage onLogin={login} />}
       />
       <Route
         path="/profile"
@@ -38,7 +39,11 @@ export default function App() {
           )
         }
       />
-      <Route path="*" element={<Navigate to={token ? '/profile' : '/login'} replace />} />
+      <Route
+        path="/opportunities"
+        element={token ? <OpportunitiesPage token={token} onLogout={logout} /> : <Navigate to="/login" replace />}
+      />
+      <Route path="*" element={<Navigate to={token ? '/opportunities' : '/login'} replace />} />
     </Routes>
   )
 }

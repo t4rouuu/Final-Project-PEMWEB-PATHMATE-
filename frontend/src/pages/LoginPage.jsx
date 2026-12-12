@@ -48,7 +48,7 @@ export default function LoginPage({ onLogin }) {
       const result = await (mode === 'login' ? authApi.login(payload) : authApi.register(payload))
       if (!result?.token) throw new Error('Server tidak mengembalikan token autentikasi.')
       onLogin(result.token, rememberMe)
-      navigate('/profile', { replace: true })
+      navigate('/opportunities', { replace: true })
     } catch (requestError) {
       setError(requestError.message || 'Terjadi kesalahan. Silakan coba lagi.')
       setFieldErrors(requestError.fieldErrors || {})

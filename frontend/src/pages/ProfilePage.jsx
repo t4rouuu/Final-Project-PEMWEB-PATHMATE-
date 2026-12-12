@@ -218,6 +218,12 @@ export default function ProfilePage({ token, onLogout }) {
               <span className="rounded-full bg-light-primary px-3.5 py-2 font-label text-label-lg text-white">
                 Profile &amp; Skills
               </span>
+              <Link
+                to="/opportunities"
+                className="rounded-full px-3.5 py-2 font-label text-label-lg text-light-on-surface-variant transition-colors hover:bg-light-surface-container-low"
+              >
+                Opportunities
+              </Link>
             </nav>
           </div>
           <div className="flex items-center gap-3">

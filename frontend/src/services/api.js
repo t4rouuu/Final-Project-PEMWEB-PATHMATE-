@@ -45,3 +45,35 @@ export const profileApi = {
   removeSkill: (token, skillId) =>
     request(`/users/me/skills/${encodeURIComponent(skillId)}`, { token, method: 'DELETE' }),
 }
+
+export const opportunityApi = {
+  list: (token, filters = {}) => {
+    const params = new URLSearchParams()
+    if (filters.q) params.set('q', filters.q)
+    if (filters.category) params.set('category', filters.category)
+    if (filters.skill) params.set('skill', filters.skill)
+    if (filters.mine) params.set('mine', 'true')
+    const query = params.toString()
+    return request(`/opportunities${query ? `?${query}` : ''}`, { token })
+  },
+  get: (token, id) => request(`/opportunities/${encodeURIComponent(id)}`, { token }),
+  create: (token, payload) =>
+    request('/opportunities', { token, method: 'POST', body: JSON.stringify(payload) }),
+  update: (token, id, payload) =>
+    request(`/opportunities/${encodeURIComponent(id)}`, {
+      token,
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+  remove: (token, id) =>
+    request(`/opportunities/${encodeURIComponent(id)}`, { token, method: 'DELETE' }),
+  applications: (token, id) =>
+    request(`/opportunities/${encodeURIComponent(id)}/applications`, { token }),
+  apply: (token, id, message) =>
+    request(`/opportunities/${encodeURIComponent(id)}/applications`, {
+      token,
+      method: 'POST',
+      body: JSON.stringify({ message }),
+    }),
+  myApplications: (token) => request('/applications/me', { token }),
+}

@@ -14,6 +14,17 @@ enum SkillLevel {
   ADVANCED
 }
 
+enum OpportunityStatus {
+  OPEN
+  CLOSED
+}
+
+enum ApplicationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 model User {
   id           String      @id @default(uuid()) @db.Uuid
   fullName     String
@@ -27,6 +38,8 @@ model User {
   createdAt    DateTime    @default(now())
   updatedAt    DateTime    @updatedAt
   skills       UserSkill[]
+  opportunities Opportunity[]
+  applications Application[]
 }
 
 model Skill {
@@ -44,4 +57,41 @@ model UserSkill {
   skill     Skill      @relation(fields: [skillId], references: [id], onDelete: Cascade)
 
   @@id([userId, skillId])
+}
+
+model Opportunity {
+  id             String            @id @default(uuid()) @db.Uuid
+  ownerId        String            @db.Uuid
+  title          String            @db.VarChar(160)
+  description    String            @db.VarChar(5000)
+  category       String            @db.VarChar(80)
+  requiredSkills String[]          @default([])
+  location       String?           @db.VarChar(160)
+  deadline       DateTime?
+  maxMembers     Int?
+  status         OpportunityStatus @default(OPEN)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  owner          User              @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  applications   Application[]
+
+  @@index([status, createdAt])
+  @@index([ownerId, createdAt])
+  @@index([category])
+}
+
+model Application {
+  id            String            @id @default(uuid()) @db.Uuid
+  opportunityId String            @db.Uuid
+  applicantId   String            @db.Uuid
+  message       String?           @db.VarChar(1000)
+  status        ApplicationStatus @default(PENDING)
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+  opportunity   Opportunity      @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  applicant     User              @relation(fields: [applicantId], references: [id], onDelete: Cascade)
+
+  @@unique([opportunityId, applicantId])
+  @@index([applicantId, createdAt])
+  @@index([opportunityId, status])
 }
