@@ -5,6 +5,7 @@ import authRoutes from './routes/auth.js'
 import skillRoutes from './routes/skills.js'
 import userRoutes from './routes/users.js'
 import opportunityRoutes from './routes/opportunities.js'
+import applicationRoutes from './routes/applications.js'
 import { errorHandler } from './middleware/errorHandler.js'
 
 const app = express()
@@ -23,6 +24,7 @@ app.use('/api/auth', authRoutes)
 app.use('/api/users', userRoutes)
 app.use('/api', skillRoutes)
 app.use('/api', opportunityRoutes)
+app.use('/api', applicationRoutes)
 
 app.use((request, response) => {
   response.status(404).json({ message: 'Endpoint tidak ditemukan.' })

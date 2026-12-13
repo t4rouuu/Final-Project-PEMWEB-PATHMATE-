@@ -1,4 +1,5 @@
 import { Router } from 'express'
+import { Prisma } from '@prisma/client'
 import { prisma } from '../lib/prisma.js'
 import { asyncHandler } from '../middleware/asyncHandler.js'
 import { authenticate } from '../middleware/authenticate.js'
@@ -7,6 +8,14 @@ const router = Router()
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 const opportunityFields = ['title', 'description', 'category', 'requiredSkills', 'location', 'deadline', 'maxMembers', 'status']
 const validStatuses = ['OPEN', 'CLOSED']
+
+// Error aturan bisnis. Melempar error di dalam transaksi membatalkan seluruh perubahan.
+function businessError(status, message) {
+  const error = new Error(message)
+  error.status = status
+  error.isBusinessError = true
+  return error
+}
 
 function validateOpportunity(body, partial = false) {
   const data = {}
@@ -194,10 +203,34 @@ router.patch(
     if (Object.keys(errors).length) {
       return response.status(400).json({ message: 'Periksa kembali data kesempatan.', errors })
     }
-    const result = await prisma.opportunity.updateMany({
-      where: { id: opportunityId, ownerId: request.userId },
-      data,
-    })
+    let result
+    try {
+      result = await prisma.$transaction(
+        async (tx) => {
+          const updated = await tx.opportunity.updateMany({
+            where: { id: opportunityId, ownerId: request.userId },
+            data,
+          })
+          // Kuota tidak boleh lebih kecil dari jumlah anggota yang sudah disetujui.
+          if (updated.count > 0 && typeof data.maxMembers === 'number') {
+            const approvedCount = await tx.application.count({
+              where: { opportunityId, status: 'APPROVED' },
+            })
+            if (data.maxMembers < approvedCount) {
+              throw businessError(409, `Jumlah anggota tidak boleh kurang dari ${approvedCount} anggota yang sudah disetujui.`)
+            }
+          }
+          return updated
+        },
+        { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+      )
+    } catch (error) {
+      if (error.isBusinessError) return response.status(error.status).json({ message: error.message })
+      if (error?.code === 'P2034') {
+        return response.status(409).json({ message: 'Terjadi perubahan data secara bersamaan. Muat ulang data lalu coba lagi.' })
+      }
+      throw error
+    }
     if (result.count === 0) {
       const exists = await prisma.opportunity.findUnique({ where: { id: opportunityId }, select: { id: true } })
       return response.status(exists ? 403 : 404).json({
@@ -235,20 +268,6 @@ router.post(
   asyncHandler(async (request, response) => {
     const { opportunityId } = request.params
     if (!uuidPattern.test(opportunityId)) return response.status(400).json({ message: 'ID kesempatan tidak valid.' })
-    const opportunity = await prisma.opportunity.findUnique({ where: { id: opportunityId } })
-    if (!opportunity) return response.status(404).json({ message: 'Kesempatan tidak ditemukan.' })
-    if (opportunity.ownerId === request.userId) return response.status(400).json({ message: 'Pemilik tidak dapat melamar ke kesempatannya sendiri.' })
-    if (opportunity.status !== 'OPEN') return response.status(409).json({ message: 'Kesempatan ini sudah ditutup.' })
-    if (opportunity.deadline && opportunity.deadline <= new Date()) return response.status(409).json({ message: 'Tenggat kesempatan ini sudah lewat.' })
-    if (opportunity.maxMembers) {
-      const approvedCount = await prisma.application.count({
-        where: { opportunityId, status: 'APPROVED' },
-      })
-      if (approvedCount >= opportunity.maxMembers) {
-        return response.status(409).json({ message: 'Kuota anggota untuk kesempatan ini sudah terpenuhi.' })
-      }
-    }
-
     const message = request.body?.message
     if (message !== undefined && (typeof message !== 'string' || message.trim().length > 1000)) {
       return response.status(400).json({
@@ -257,18 +276,52 @@ router.post(
       })
     }
     try {
-      const application = await prisma.application.create({
-        data: {
-          opportunityId,
-          applicantId: request.userId,
-          message: message?.trim() || null,
+      const application = await prisma.$transaction(
+        async (tx) => {
+          const opportunity = await tx.opportunity.findUnique({ where: { id: opportunityId } })
+          if (!opportunity) throw businessError(404, 'Kesempatan tidak ditemukan.')
+          if (opportunity.ownerId === request.userId) throw businessError(400, 'Pemilik tidak dapat melamar ke kesempatannya sendiri.')
+          if (opportunity.status !== 'OPEN') throw businessError(409, 'Kesempatan ini sudah ditutup.')
+          if (opportunity.deadline && opportunity.deadline <= new Date()) throw businessError(409, 'Tenggat kesempatan ini sudah lewat.')
+          if (opportunity.maxMembers) {
+            const approvedCount = await tx.application.count({
+              where: { opportunityId, status: 'APPROVED' },
+            })
+            if (approvedCount >= opportunity.maxMembers) {
+              throw businessError(409, 'Kuota anggota untuk kesempatan ini sudah terpenuhi.')
+            }
+          }
+
+          const created = await tx.application.create({
+            data: {
+              opportunityId,
+              applicantId: request.userId,
+              message: message?.trim() || null,
+            },
+            include: { opportunity: { select: { id: true, title: true } } },
+          })
+          // Catat pengiriman lamaran di transaksi yang sama. Pelaku adalah pelamar.
+          await tx.activityLog.create({
+            data: {
+              userId: request.userId,
+              opportunityId,
+              applicationId: created.id,
+              action: 'APPLICATION_SUBMITTED',
+              description: `Lamaran baru dikirim untuk "${opportunity.title}".`,
+            },
+          })
+          return created
         },
-        include: { opportunity: { select: { id: true, title: true } } },
-      })
+        { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+      )
       return response.status(201).json({ data: application })
     } catch (error) {
+      if (error.isBusinessError) return response.status(error.status).json({ message: error.message })
       if (error?.code === 'P2002') {
         return response.status(409).json({ message: 'Kamu sudah mengajukan lamaran untuk kesempatan ini.' })
+      }
+      if (error?.code === 'P2034') {
+        return response.status(409).json({ message: 'Terjadi perubahan data secara bersamaan. Muat ulang data lalu coba lagi.' })
       }
       throw error
     }
