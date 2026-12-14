@@ -53,9 +53,14 @@ export const opportunityApi = {
     if (filters.category) params.set('category', filters.category)
     if (filters.skill) params.set('skill', filters.skill)
     if (filters.mine) params.set('mine', 'true')
+    if (filters.sort) params.set('sort', filters.sort)
+    if (filters.page) params.set('page', String(filters.page))
+    if (filters.pageSize) params.set('pageSize', String(filters.pageSize))
     const query = params.toString()
     return request(`/opportunities${query ? `?${query}` : ''}`, { token })
   },
+  categories: (token, { mine = false } = {}) =>
+    request(`/opportunities/categories${mine ? '?mine=true' : ''}`, { token }),
   get: (token, id) => request(`/opportunities/${encodeURIComponent(id)}`, { token }),
   create: (token, payload) =>
     request('/opportunities', { token, method: 'POST', body: JSON.stringify(payload) }),

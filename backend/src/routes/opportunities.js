@@ -9,6 +9,32 @@ const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}
 const opportunityFields = ['title', 'description', 'category', 'requiredSkills', 'location', 'deadline', 'maxMembers', 'status']
 const validStatuses = ['OPEN', 'CLOSED']
 
+// Pagination dan pengurutan daftar kesempatan. Kolom pengurutan hanya dari daftar ini (whitelist),
+// dengan id sebagai penentu urutan tambahan supaya hasil antarhalaman selalu konsisten.
+const DEFAULT_PAGE_SIZE = 9
+const MAX_PAGE_SIZE = 50
+const sortOptions = {
+  newest: [{ createdAt: 'desc' }, { id: 'desc' }],
+  oldest: [{ createdAt: 'asc' }, { id: 'asc' }],
+  title_asc: [{ title: 'asc' }, { id: 'asc' }],
+  title_desc: [{ title: 'desc' }, { id: 'desc' }],
+}
+
+// Mengembalikan bilangan bulat positif, nilai default jika kosong, atau null jika tidak valid.
+function readPositiveInteger(value, fallback) {
+  if (value === undefined || value === '') return fallback
+  if (typeof value !== 'string' || !/^\d+$/.test(value)) return null
+  const number = Number(value)
+  return Number.isSafeInteger(number) && number >= 1 ? number : null
+}
+
+// Cakupan daftar: "mine" = semua kesempatan milik sendiri, selain itu = kesempatan OPEN yang belum lewat tenggat.
+function visibilityScope(request) {
+  return request.query.mine === 'true'
+    ? { ownerId: request.userId }
+    : { status: 'OPEN', AND: [{ OR: [{ deadline: null }, { deadline: { gt: new Date() } }] }] }
+}
+
 // Error aturan bisnis. Melempar error di dalam transaksi membatalkan seluruh perubahan.
 function businessError(status, message) {
   const error = new Error(message)
@@ -95,10 +121,19 @@ router.get(
     const query = typeof request.query.q === 'string' ? request.query.q.trim() : ''
     const category = typeof request.query.category === 'string' ? request.query.category.trim() : ''
     const skill = typeof request.query.skill === 'string' ? request.query.skill.trim() : ''
-    const mine = request.query.mine === 'true'
+    const page = readPositiveInteger(request.query.page, 1)
+    const pageSize = readPositiveInteger(request.query.pageSize, DEFAULT_PAGE_SIZE)
+    const sort = typeof request.query.sort === 'string' && request.query.sort ? request.query.sort : 'newest'
+    const errors = {}
+    if (page === null) errors.page = ['Halaman harus berupa bilangan bulat positif.']
+    if (pageSize === null || pageSize > MAX_PAGE_SIZE) errors.pageSize = [`Jumlah per halaman harus 1 sampai ${MAX_PAGE_SIZE}.`]
+    if (!Object.prototype.hasOwnProperty.call(sortOptions, sort)) errors.sort = ['Pilihan urutan tidak valid.']
+    if (Object.keys(errors).length) {
+      return response.status(400).json({ message: 'Parameter daftar kesempatan tidak valid.', errors })
+    }
+
     const where = {
-      ...(mine ? { ownerId: request.userId } : { status: 'OPEN' }),
-      ...(!mine ? { AND: [{ OR: [{ deadline: null }, { deadline: { gt: new Date() } }] }] } : {}),
+      ...visibilityScope(request),
       ...(category ? { category: { equals: category, mode: 'insensitive' } } : {}),
       ...(skill ? { requiredSkills: { has: skill } } : {}),
       ...(query
@@ -112,15 +147,39 @@ router.get(
           }
         : {}),
     }
-    const opportunities = await prisma.opportunity.findMany({
-      where,
-      include: {
-        owner: { select: { id: true, fullName: true, department: true } },
-        _count: { select: { applications: true } },
-      },
-      orderBy: { createdAt: 'desc' },
+    // Pencarian dan filter yang sama dipakai untuk menghitung total dan mengambil satu halaman data.
+    const [total, opportunities] = await Promise.all([
+      prisma.opportunity.count({ where }),
+      prisma.opportunity.findMany({
+        where,
+        include: {
+          owner: { select: { id: true, fullName: true, department: true } },
+          _count: { select: { applications: true } },
+        },
+        orderBy: sortOptions[sort],
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+      }),
+    ])
+    return response.json({
+      data: opportunities,
+      meta: { page, pageSize, total, totalPages: Math.ceil(total / pageSize) },
     })
-    return response.json({ data: opportunities })
+  }),
+)
+
+// Pilihan kategori untuk dropdown filter. Tidak bergantung pada pencarian, filter, atau halaman.
+// Didaftarkan sebelum route /opportunities/:opportunityId.
+router.get(
+  '/opportunities/categories',
+  asyncHandler(async (request, response) => {
+    const rows = await prisma.opportunity.findMany({
+      where: visibilityScope(request),
+      select: { category: true },
+      distinct: ['category'],
+      orderBy: { category: 'asc' },
+    })
+    return response.json({ data: rows.map((row) => row.category) })
   }),
 )
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Alert from '../components/Alert.jsx'
 import Navbar from '../components/Navbar.jsx'
@@ -7,6 +7,12 @@ import { opportunityApi } from '../services/api.js'
 
 const inputClass = 'form-input'
 const buttonClass = 'btn-primary'
+const sortChoices = [
+  ['newest', 'Terbaru'],
+  ['oldest', 'Terlama'],
+  ['title_asc', 'Judul A–Z'],
+  ['title_desc', 'Judul Z–A'],
+]
 const emptyForm = {
   title: '',
   description: '',
@@ -159,30 +165,60 @@ export default function OpportunitiesPage({ token, onLogout }) {
   const [detailLoading, setDetailLoading] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const [sort, setSort] = useState('newest')
+  const [page, setPage] = useState(1)
+  const [pagination, setPagination] = useState(null)
+  const [categories, setCategories] = useState([])
+  // Nomor permintaan terakhir: respons lama (misalnya dari halaman sebelumnya) diabaikan.
+  const latestRequest = useRef(0)
 
   async function loadCurrentTab() {
+    const requestId = ++latestRequest.current
     setError('')
     setLoading(true)
     try {
       if (tab === 'applications') {
         const result = await opportunityApi.myApplications(token)
+        if (requestId !== latestRequest.current) return
         setApplications(result.data || [])
       } else {
         const filters =
           tab === 'mine' ? { mine: true } : { ...appliedFilters }
-        const result = await opportunityApi.list(token, filters)
+        const result = await opportunityApi.list(token, { ...filters, sort, page })
+        if (requestId !== latestRequest.current) return
+        // Halaman menjadi kosong (misalnya data terakhirnya dihapus): pindah ke halaman terakhir yang masih ada.
+        if (!result.data.length && page > 1) {
+          setPage(Math.max(1, result.meta.totalPages))
+          return
+        }
         setOpportunities(result.data || [])
+        setPagination(result.meta || null)
       }
     } catch (requestError) {
+      if (requestId !== latestRequest.current) return
       setError(requestError.message || 'Data kesempatan gagal dimuat.')
     } finally {
-      setLoading(false)
+      if (requestId === latestRequest.current) setLoading(false)
+    }
+  }
+
+  // Pilihan kategori diambil dari backend, terpisah dari hasil pencarian dan halaman yang sedang tampil.
+  async function loadCategories() {
+    try {
+      const result = await opportunityApi.categories(token)
+      setCategories(result.data || [])
+    } catch {
+      // Jika gagal, dropdown tetap memakai pilihan sebelumnya.
     }
   }
 
   useEffect(() => {
     loadCurrentTab()
-  }, [tab, token, appliedFilters])
+  }, [tab, token, appliedFilters, sort, page])
+
+  useEffect(() => {
+    loadCategories()
+  }, [token])
 
   async function openDetails(opportunityId) {
     setError('')
@@ -216,6 +252,7 @@ export default function OpportunitiesPage({ token, onLogout }) {
       setNotice('Kesempatan berhasil diterbitkan.')
     }
     await loadCurrentTab()
+    loadCategories()
   }
 
   async function removeOpportunity(opportunity) {
@@ -225,6 +262,7 @@ export default function OpportunitiesPage({ token, onLogout }) {
       setSelected(null)
       setNotice('Kesempatan berhasil dihapus.')
       await loadCurrentTab()
+      loadCategories()
     } catch (requestError) {
       setDetailError(requestError.message || 'Kesempatan gagal dihapus.')
     }
@@ -247,9 +285,8 @@ export default function OpportunitiesPage({ token, onLogout }) {
   function submitFilters(event) {
     event.preventDefault()
     setAppliedFilters({ q: search.trim(), category, skill: skill.trim() })
+    setPage(1)
   }
-
-  const categories = [...new Set(opportunities.map((item) => item.category))].sort()
 
   return (
     <div className="page-shell">
@@ -280,6 +317,7 @@ export default function OpportunitiesPage({ token, onLogout }) {
               type="button"
               onClick={() => {
                 setTab(value)
+                setPage(1)
                 setNotice('')
                 setError('')
               }}
@@ -300,6 +338,7 @@ export default function OpportunitiesPage({ token, onLogout }) {
             <label className="sr-only" htmlFor="opportunity-category">Kategori</label>
             <select id="opportunity-category" className={inputClass} value={category} onChange={(event) => setCategory(event.target.value)}>
               <option value="">Semua kategori</option>
+              {category && !categories.includes(category) && <option value={category}>{category}</option>}
               {categories.map((item) => <option key={item} value={item}>{item}</option>)}
             </select>
             <label className="sr-only" htmlFor="opportunity-skill">Skill yang dibutuhkan</label>
@@ -310,6 +349,26 @@ export default function OpportunitiesPage({ token, onLogout }) {
 
         {error && <Alert>{error}</Alert>}
         {notice && <Alert success>{notice}</Alert>}
+
+        {tab !== 'applications' && (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="meta-text">{pagination ? `${pagination.total} kesempatan ditemukan` : ''}</p>
+            <label className="flex items-center gap-2 font-label text-label-lg text-light-on-surface-variant" htmlFor="opportunity-sort">
+              Urutkan
+              <select
+                id="opportunity-sort"
+                className="form-input w-auto rounded-full py-1.5"
+                value={sort}
+                onChange={(event) => {
+                  setSort(event.target.value)
+                  setPage(1)
+                }}
+              >
+                {sortChoices.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+              </select>
+            </label>
+          </div>
+        )}
 
         {loading ? (
           <p className="loading-text">Memuat data...</p>
@@ -336,6 +395,7 @@ export default function OpportunitiesPage({ token, onLogout }) {
             </div>
           ) : <EmptyState title="Belum ada lamaran" text="Lamaran yang kamu kirim akan tampil di sini." />
         ) : opportunities.length ? (
+          <>
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {opportunities.map((opportunity) => (
               <article key={opportunity.id} className="card flex flex-col p-5 transition-shadow duration-150 hover:shadow-md">
@@ -363,6 +423,18 @@ export default function OpportunitiesPage({ token, onLogout }) {
               </article>
             ))}
           </div>
+          {pagination && (
+            <nav aria-label="Navigasi halaman" className="flex items-center justify-between gap-3">
+              <button type="button" className="btn-secondary" disabled={loading || pagination.page <= 1} onClick={() => setPage(pagination.page - 1)}>
+                ← Sebelumnya
+              </button>
+              <span className="meta-text">Halaman {pagination.page} dari {Math.max(1, pagination.totalPages)}</span>
+              <button type="button" className="btn-secondary" disabled={loading || pagination.page >= pagination.totalPages} onClick={() => setPage(pagination.page + 1)}>
+                Berikutnya →
+              </button>
+            </nav>
+          )}
+          </>
         ) : (
           <EmptyState
             title={tab === 'mine' ? 'Kamu belum membuat kesempatan' : 'Belum ada kesempatan yang cocok'}

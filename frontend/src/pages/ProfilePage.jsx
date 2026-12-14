@@ -48,12 +48,15 @@ export default function ProfilePage({ token, onLogout }) {
   const [profileErrors, setProfileErrors] = useState({})
 
   useEffect(() => {
+    // Mencegah respons lama mengubah halaman yang sudah ditinggalkan.
+    let active = true
     async function loadProfile() {
       setLoading(true)
       setError('')
       try {
         const profileResult = await profileApi.get(token)
         const catalogResult = await profileApi.getSkills(token)
+        if (!active) return
         const user = profileResult?.data || profileResult?.user || profileResult
         setProfile({
           ...initialProfile,
@@ -72,10 +75,13 @@ export default function ProfilePage({ token, onLogout }) {
         }
         setError(requestError.message || 'Profil tidak dapat dimuat.')
       } finally {
-        setLoading(false)
+        if (active) setLoading(false)
       }
     }
     loadProfile()
+    return () => {
+      active = false
+    }
   }, [token])
 
   const assignedSkillIds = skills.map((skill) => String(skill.id ?? skill.skillId))
