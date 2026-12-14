@@ -7,6 +7,7 @@ import userRoutes from './routes/users.js'
 import opportunityRoutes from './routes/opportunities.js'
 import applicationRoutes from './routes/applications.js'
 import teamRoutes from './routes/teams.js'
+import goalRoutes from './routes/goals.js'
 import { errorHandler } from './middleware/errorHandler.js'
 
 const app = express()
@@ -27,6 +28,7 @@ app.use('/api', skillRoutes)
 app.use('/api', opportunityRoutes)
 app.use('/api', applicationRoutes)
 app.use('/api', teamRoutes)
+app.use('/api', goalRoutes)
 
 app.use((request, response) => {
   response.status(404).json({ message: 'Endpoint tidak ditemukan.' })

@@ -91,3 +91,23 @@ export const applicationApi = {
       body: JSON.stringify({ status }),
     }),
 }
+
+export const goalApi = {
+  list: (token) => request('/goals', { token }),
+  get: (token, goalId) => request(`/goals/${encodeURIComponent(goalId)}`, { token }),
+  create: (token, payload) => request('/goals', { token, method: 'POST', body: JSON.stringify(payload) }),
+  update: (token, goalId, payload) =>
+    request(`/goals/${encodeURIComponent(goalId)}`, { token, method: 'PATCH', body: JSON.stringify(payload) }),
+  remove: (token, goalId) => request(`/goals/${encodeURIComponent(goalId)}`, { token, method: 'DELETE' }),
+  opportunityOptions: (token) => request('/goals/opportunity-options', { token }),
+  createTask: (token, goalId, payload) =>
+    request(`/goals/${encodeURIComponent(goalId)}/tasks`, { token, method: 'POST', body: JSON.stringify(payload) }),
+  updateTask: (token, goalId, taskId, payload) =>
+    request(`/goals/${encodeURIComponent(goalId)}/tasks/${encodeURIComponent(taskId)}`, {
+      token,
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+  removeTask: (token, goalId, taskId) =>
+    request(`/goals/${encodeURIComponent(goalId)}/tasks/${encodeURIComponent(taskId)}`, { token, method: 'DELETE' }),
+}

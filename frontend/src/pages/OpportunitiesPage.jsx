@@ -263,6 +263,9 @@ export default function OpportunitiesPage({ token, onLogout }) {
             <Link to="/teams" className="rounded-full px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100">
               Tim
             </Link>
+            <Link to="/goals" className="rounded-full px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100">
+              Goal Planner
+            </Link>
             <Link to="/profile" className="rounded-full px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100">
               Profil
             </Link>
