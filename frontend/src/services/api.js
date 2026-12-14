@@ -74,11 +74,11 @@ export const opportunityApi = {
     request(`/opportunities/${encodeURIComponent(id)}`, { token, method: 'DELETE' }),
   applications: (token, id) =>
     request(`/opportunities/${encodeURIComponent(id)}/applications`, { token }),
-  apply: (token, id, message) =>
+  apply: (token, id, cvReference) =>
     request(`/opportunities/${encodeURIComponent(id)}/applications`, {
       token,
       method: 'POST',
-      body: JSON.stringify({ message }),
+      body: JSON.stringify({ message: cvReference }),
     }),
   myApplications: (token) => request('/applications/me', { token }),
 }

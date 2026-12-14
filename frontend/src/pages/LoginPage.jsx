@@ -86,6 +86,10 @@ export default function LoginPage({ onLogin }) {
       <div className="relative z-10 grid w-full max-w-5xl grid-cols-1 overflow-hidden rounded-xl border border-light-outline-variant bg-light-surface-container-lowest shadow-xl lg:grid-cols-12">
         <section className="auth-brand relative flex min-h-[420px] flex-col justify-between gap-8 overflow-hidden bg-light-primary p-8 text-light-on-primary lg:col-span-5">
           <div className="absolute inset-0 bg-gradient-to-b from-light-primary/90 via-light-primary/80 to-ink/90" />
+          <svg aria-hidden="true" className="pointer-events-none absolute -bottom-16 -right-20 h-80 w-80 text-light-surface-wave opacity-20" viewBox="0 0 200 200" fill="none">
+            <circle cx="100" cy="100" r="88" fill="currentColor" />
+            <circle cx="150" cy="70" r="44" fill="currentColor" />
+          </svg>
           <div className="relative z-10 flex items-center gap-2.5">
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-light-primary">
               <Icon className="text-xl">route</Icon>
@@ -94,28 +98,27 @@ export default function LoginPage({ onLogin }) {
           </div>
           <div className="relative z-10 flex flex-col gap-3">
             <span className="self-start rounded-full border border-white/25 bg-white/15 px-3 py-1 font-label text-label-md">
-              STUDENT GROWTH PLATFORM
+              PLATFORM PENGEMBANGAN MAHASISWA
             </span>
             <h1 className="font-headline text-headline-lg">
-              Find opportunities. Plan your growth. Build together.
+              Temukan peluang. Rencanakan progres. Berkembang bersama.
             </h1>
             <p className="font-body text-body-md text-light-on-primary-container">
-              Connect with campus teammates, track preparation milestones, and join competitions
-              with confidence.
+              Terhubung dengan rekan kampus, pantau persiapan, dan ikuti kompetisi dengan percaya diri.
             </p>
           </div>
           <ul className="relative z-10 flex flex-col gap-2.5 border-t border-white/20 pt-4 font-body text-body-md text-light-on-primary-container">
             <li className="flex items-center gap-2.5">
               <Icon className="text-lg text-white">explore</Icon>
-              Discover hackathons, PKM &amp; campus projects
+              Temukan hackathon, PKM, dan proyek kampus
             </li>
             <li className="flex items-center gap-2.5">
               <Icon className="text-lg text-white">checklist</Icon>
-              Plan personal goals and prep tasks
+              Rencanakan goal pribadi dan tugas persiapan
             </li>
             <li className="flex items-center gap-2.5">
               <Icon className="text-lg text-white">groups</Icon>
-              Match by skills and open team slots
+              Temukan tim berdasarkan skill dan slot yang tersedia
             </li>
           </ul>
         </section>
@@ -126,7 +129,7 @@ export default function LoginPage({ onLogin }) {
               <div
                 className="inline-flex rounded-full border border-light-outline-variant bg-light-surface-container-low p-1"
                 role="tablist"
-                aria-label="Authentication mode"
+                aria-label="                Mode autentikasi"
               >
                 <button
                   type="button"
@@ -138,7 +141,7 @@ export default function LoginPage({ onLogin }) {
                     setError('')
                   }}
                 >
-                  Sign In
+                  Masuk
                 </button>
                 <button
                   type="button"
@@ -150,30 +153,30 @@ export default function LoginPage({ onLogin }) {
                     setError('')
                   }}
                 >
-                  Register
+                  Daftar
                 </button>
               </div>
-              <span className="font-mono text-mono-md text-light-on-surface-variant">JWT AUTH</span>
+              <span className="font-mono text-mono-md text-light-on-surface-variant">JWT</span>
             </div>
 
             <form className="flex flex-col gap-4" onSubmit={submit}>
               <div className="flex flex-col gap-1">
                 <h2 className="font-headline text-headline-md">
                   {mode === 'login'
-                    ? 'Sign in to your student account'
-                    : 'Create your student account'}
+                    ? 'Masuk ke akun mahasiswa'
+                    : 'Buat akun mahasiswa'}
                 </h2>
                 <p className="font-body text-body-md text-light-on-surface-variant">
                   {mode === 'login'
-                    ? 'Use your campus email and password to continue.'
-                    : 'Join PATHMATE to discover opportunities and match with teammates.'}
+                    ? 'Gunakan email kampus dan kata sandi untuk melanjutkan.'
+                    : 'Bergabung dengan PATHMATE untuk menemukan peluang dan rekan satu tim.'}
                 </p>
               </div>
 
               {mode === 'register' && (
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <Field
-                    label="Full Name"
+                    label="Nama lengkap"
                     name="fullName"
                     value={form.fullName}
                     onChange={updateField}
@@ -182,7 +185,7 @@ export default function LoginPage({ onLogin }) {
                     autoComplete="name"
                   />
                   <Field
-                    label="Department / Major"
+                    label="Departemen / program studi"
                     name="department"
                     value={form.department}
                     onChange={updateField}
@@ -194,7 +197,7 @@ export default function LoginPage({ onLogin }) {
               )}
 
               <Field
-                label="Student Email"
+                label="Email mahasiswa"
                 name="email"
                 type="email"
                 value={form.email}
@@ -206,7 +209,7 @@ export default function LoginPage({ onLogin }) {
                 icon="mail"
               />
               <Field
-                label="Password"
+                label="Kata sandi"
                 name="password"
                 type={showPassword ? 'text' : 'password'}
                 value={form.password}
@@ -215,12 +218,12 @@ export default function LoginPage({ onLogin }) {
                 required
                 minLength={mode === 'register' ? 8 : undefined}
                 autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-                placeholder={mode === 'login' ? 'Enter your password' : 'Minimum 8 characters'}
+                placeholder={mode === 'login' ? 'Masukkan kata sandi' : 'Minimal 8 karakter'}
                 icon="lock"
                 trailing={
                   <button
                     type="button"
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
                     className="absolute right-3 text-light-on-surface-variant hover:text-light-on-surface"
                     onClick={() => setShowPassword((visible) => !visible)}
                   >
@@ -240,7 +243,7 @@ export default function LoginPage({ onLogin }) {
                     className="rounded-sm border-light-outline text-light-primary focus:ring-light-primary"
                   />
                   <span className="font-body text-body-sm text-light-on-surface-variant">
-                    Keep me signed in
+                    Tetap masuk
                   </span>
                 </label>
               )}
@@ -252,15 +255,15 @@ export default function LoginPage({ onLogin }) {
                 className="mt-2 w-full rounded-full bg-ink px-5 py-3 text-center font-label text-label-lg text-on-ink transition-colors hover:bg-light-primary disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {loading
-                  ? 'Please wait…'
+                  ? 'Mohon tunggu…'
                   : mode === 'login'
-                    ? 'Sign In to PATHMATE'
-                    : 'Create Student Account'}
+                    ? 'Masuk ke PATHMATE'
+                    : 'Buat akun mahasiswa'}
               </button>
             </form>
           </div>
           <p className="border-t border-light-surface-container-high pt-4 font-body text-body-sm text-light-on-surface-variant">
-            User Management Module · Secured with JWT &amp; bcrypt
+            Modul manajemen pengguna · Diamankan dengan JWT &amp; bcrypt
           </p>
         </section>
       </div>

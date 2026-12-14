@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Alert from '../components/Alert.jsx'
+import AppFooter from '../components/AppFooter.jsx'
 import Navbar from '../components/Navbar.jsx'
 import { profileApi } from '../services/api.js'
 
@@ -187,7 +188,7 @@ export default function ProfilePage({ token, onLogout }) {
     )
   }
 
-  const userName = profile.fullName || 'Student'
+  const userName = profile.fullName || 'Mahasiswa'
   const userSkills = skills || []
 
   return (
@@ -229,7 +230,7 @@ export default function ProfilePage({ token, onLogout }) {
               <div className="flex flex-wrap items-center gap-2.5">
                 <h1 className="font-headline text-headline-lg">{userName}</h1>
                 <span className="rounded-full bg-success-container px-2.5 py-0.5 font-label text-label-md text-on-success-container">
-                  STUDENT
+                  MAHASISWA
                 </span>
               </div>
               <p className="font-body text-body-md text-light-on-primary-container">
@@ -245,7 +246,7 @@ export default function ProfilePage({ token, onLogout }) {
           <div className="relative z-10 flex items-center gap-3 self-start rounded-md border border-white/20 bg-ink/80 px-5 py-3 text-white md:self-auto">
             <div>
               <p className="font-headline text-headline-md tabular-nums">{userSkills.length}</p>
-              <p className="font-body text-body-sm text-light-on-primary-container">Skills Listed</p>
+              <p className="font-body text-body-sm text-light-on-primary-container">Skill terdaftar</p>
             </div>
           </div>
         </section>
@@ -256,14 +257,14 @@ export default function ProfilePage({ token, onLogout }) {
 
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
           <section
-            aria-label="Edit Student Profile"
+            aria-label="Ubah profil mahasiswa"
             className="card overflow-hidden lg:col-span-7"
           >
-            <SectionHeader title="Profile Details" icon="badge" />
+            <SectionHeader title="Detail Profil" icon="badge" />
             <form className="flex flex-col gap-4 p-6" onSubmit={saveProfile}>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <ProfileField
-                  label="Full Name"
+                  label="Nama lengkap"
                   name="fullName"
                   value={profile.fullName}
                   onChange={updateProfile}
@@ -271,7 +272,7 @@ export default function ProfilePage({ token, onLogout }) {
                   required
                 />
                 <ProfileField
-                  label="Student ID (NRP)"
+                  label="Nomor mahasiswa (NRP)"
                   name="nrp"
                   value={profile.nrp}
                   onChange={updateProfile}
@@ -280,14 +281,14 @@ export default function ProfilePage({ token, onLogout }) {
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <ProfileField
-                  label="Department / Major"
+                  label="Departemen / program studi"
                   name="department"
                   value={profile.department}
                   onChange={updateProfile}
                   error={profileErrors.department}
                 />
                 <label className="form-label">
-                  <span>Current Semester</span>
+                  <span>Semester saat ini</span>
                   <select
                     className={fieldClass}
                     name="semester"
@@ -303,7 +304,7 @@ export default function ProfilePage({ token, onLogout }) {
                 </label>
               </div>
               <label className="form-label">
-                <span>Short Bio</span>
+                <span>Bio singkat</span>
                 <textarea
                   className={fieldClass}
                   name="bio"
@@ -314,7 +315,7 @@ export default function ProfilePage({ token, onLogout }) {
                 />
               </label>
               <ProfileField
-                label="GitHub / Portfolio Link"
+                label="Tautan GitHub / portofolio"
                 name="portfolioUrl"
                 type="url"
                 value={profile.portfolioUrl}
@@ -328,7 +329,7 @@ export default function ProfilePage({ token, onLogout }) {
                   disabled={savingProfile}
                   className="btn-primary"
                 >
-                  {savingProfile ? 'Saving…' : 'Save Profile Changes'}
+                  {savingProfile ? 'Menyimpan…' : 'Simpan perubahan profil'}
                 </button>
               </div>
             </form>
@@ -336,10 +337,10 @@ export default function ProfilePage({ token, onLogout }) {
 
           <aside className="lg:col-span-5">
             <section
-              aria-label="Manage Skills"
+              aria-label="Kelola skill"
               className="card overflow-hidden"
             >
-              <SectionHeader title="My Skills (UserSkill)" icon="construction">
+              <SectionHeader title="Skill Saya" icon="construction">
                 <span className="rounded-full bg-light-secondary-container px-2.5 py-0.5 font-mono text-mono-md text-light-on-secondary-container">
                   {userSkills.length} skills
                 </span>
@@ -347,7 +348,7 @@ export default function ProfilePage({ token, onLogout }) {
               <div className="flex flex-col gap-5 p-6">
                 <div className="flex flex-col gap-2.5">
                   <span className="font-label text-label-md text-light-on-surface-variant">
-                    Active Skills on Your Profile
+                    Skill aktif di profilmu
                   </span>
                   {userSkills.length ? (
                     <div className="flex flex-wrap gap-2">
@@ -359,7 +360,7 @@ export default function ProfilePage({ token, onLogout }) {
                           {skill.name} · {formatLevel(skill.level)}
                           <button
                             type="button"
-                            aria-label={`Remove ${skill.name}`}
+                            aria-label={`Hapus skill ${skill.name}`}
                             disabled={removingId === (skill.skillId ?? skill.id)}
                             onClick={() => removeSkill(skill)}
                             className="inline-flex items-center justify-center rounded-full p-0.5 hover:bg-white disabled:opacity-50"
@@ -379,16 +380,16 @@ export default function ProfilePage({ token, onLogout }) {
                 </div>
 
                 <form className="flex flex-col gap-3 border-t border-light-surface-container-high pt-4" onSubmit={addSkill}>
-                  <span className="font-label text-label-lg font-medium">Add Skill from Catalog</span>
+                  <span className="font-label text-label-lg font-medium">Tambahkan skill dari katalog</span>
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <select
-                      aria-label="Select skill"
+                      aria-label="Pilih skill"
                       className={fieldClass}
                       value={selectedSkill}
                       onChange={(event) => setSelectedSkill(event.target.value)}
                       required
                     >
-                      <option value="">Select skill...</option>
+                      <option value="">Pilih skill...</option>
                       {availableSkills.map((skill) => (
                         <option key={skill.id} value={skill.id}>
                           {skill.name}
@@ -396,7 +397,7 @@ export default function ProfilePage({ token, onLogout }) {
                       ))}
                     </select>
                     <select
-                      aria-label="Skill proficiency"
+                      aria-label="Tingkat kemahiran skill"
                       className={fieldClass}
                       value={selectedLevel}
                       onChange={(event) => setSelectedLevel(event.target.value)}
@@ -414,10 +415,10 @@ export default function ProfilePage({ token, onLogout }) {
                     className="btn-primary w-full"
                   >
                     {savingSkill
-                      ? 'Adding…'
+                      ? 'Menambahkan…'
                       : availableSkills.length
-                        ? 'Add Skill to Profile'
-                        : 'No more skills available'}
+                        ? 'Tambahkan skill ke profil'
+                        : 'Tidak ada skill lain'}
                   </button>
                 </form>
               </div>
@@ -426,12 +427,7 @@ export default function ProfilePage({ token, onLogout }) {
         </div>
       </main>
 
-      <footer className="relative z-10 border-t border-light-outline-variant bg-white">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-5 py-4 sm:px-8 font-body text-body-sm text-light-on-surface-variant sm:flex-row">
-          <p>PATHMATE — Student Growth &amp; Opportunity Platform</p>
-          <p className="font-label text-label-md">Discover · Plan · Connect</p>
-        </div>
-      </footer>
+      <AppFooter />
     </div>
   )
 }

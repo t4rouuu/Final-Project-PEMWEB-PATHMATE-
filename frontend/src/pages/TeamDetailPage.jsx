@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import Alert from '../components/Alert.jsx'
+import AppFooter from '../components/AppFooter.jsx'
 import ApplicantReviewModal from '../components/ApplicantReviewModal.jsx'
 import ApplicationStatusBadge from '../components/ApplicationStatusBadge.jsx'
 import Navbar from '../components/Navbar.jsx'
@@ -234,29 +235,37 @@ export default function TeamDetailPage({ token, onLogout }) {
 
         {!loading && team && (
           <>
-            <section className="flex flex-col gap-5 rounded-xl bg-light-primary-container p-6 text-white shadow-md sm:p-8 md:flex-row md:items-end md:justify-between">
-              <div>
-                <div className="flex flex-wrap gap-2">
-                  <span className="rounded-full bg-white/15 px-2.5 py-0.5 font-label text-label-md font-bold">{team.category}</span>
-                  <span className="rounded-full bg-white/15 px-2.5 py-0.5 font-label text-label-md font-bold">{team.status === 'OPEN' ? 'Dibuka' : 'Ditutup'}</span>
-                  {team.isFull && <span className="rounded-full bg-amber-300 px-2.5 py-0.5 font-label text-label-md font-bold text-amber-950">Penuh</span>}
-                  <span className="rounded-full bg-white px-2.5 py-0.5 font-label text-label-md font-bold text-light-primary">{team.isOwner ? 'Kamu pemilik' : 'Kamu anggota'}</span>
+            <section className="grid items-stretch gap-6 lg:grid-cols-12">
+              <div className="flex flex-col justify-between gap-5 rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-6 shadow-sm sm:p-7 lg:col-span-7">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <span className="rounded-full bg-light-secondary-container px-3 py-1 font-label text-label-md text-light-on-secondary-container">PENGELOLAAN TIM &amp; LAMARAN</span>
+                  <span className="font-mono text-mono-md text-light-on-surface-variant">{team.isOwner ? 'TAMPILAN PEMILIK' : 'TAMPILAN ANGGOTA'}</span>
                 </div>
-                <h1 className="mt-3 font-headline text-headline-lg">{team.title}</h1>
-                <p className="mt-1 font-body text-body-md text-light-on-primary-container">Pemilik: {team.owner.fullName}</p>
+                <div>
+                  <div className="mb-3 flex flex-wrap gap-2">
+                    <span className="chip">{team.category}</span>
+                    <span className={`rounded-full px-2.5 py-0.5 font-label text-label-md font-bold ${team.status === 'OPEN' ? 'bg-success-container text-on-success-container' : 'bg-light-surface-container text-light-on-surface-variant'}`}>{team.status === 'OPEN' ? 'Dibuka' : 'Ditutup'}</span>
+                    {team.isFull && <span className="rounded-full bg-warning-container px-2.5 py-0.5 font-label text-label-md font-bold text-on-warning-container">Penuh</span>}
+                  </div>
+                  <h1 className="font-headline text-headline-lg">{team.title}</h1>
+                  <p className="mt-2 font-body text-body-md text-light-on-surface-variant">Pemilik: {team.owner.fullName}</p>
+                </div>
               </div>
-              <div className="min-w-[240px] rounded-md bg-white/10 p-4">
-                <p className="font-label text-label-md font-bold uppercase tracking-wide text-light-on-primary-container">Slot rekrutmen</p>
-                <p className="mt-1 font-body text-title-lg font-bold">
-                  {team.maxMembers === null ? 'Tidak dibatasi' : `${team.approvedCount} / ${team.maxMembers} terisi`}
-                </p>
-                <p className="font-body text-body-md text-light-on-primary-container">{capacityText(team)}</p>
+              <div className="flex flex-col justify-between gap-4 rounded-xl bg-light-primary-container p-6 text-white shadow-md sm:p-7 lg:col-span-5">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-label text-label-md text-light-on-primary-container">KAPASITAS TIM</span>
+                  <span className="rounded-full bg-success-container px-3 py-0.5 font-label text-label-md text-on-success-container">{team.isFull ? 'PENUH' : team.status === 'OPEN' ? 'DIBUKA' : 'DITUTUP'}</span>
+                </div>
+                <div>
+                  <p className="font-headline text-headline-md">{team.maxMembers === null ? 'Slot tidak dibatasi' : `${team.approvedCount} / ${team.maxMembers} terisi`}</p>
+                  <p className="mt-1 font-mono text-mono-md text-light-on-primary-container">{capacityText(team)}</p>
+                </div>
                 {team.maxMembers !== null && (
-                  <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/20">
-                    <div className="h-full rounded-full bg-white" style={{ width: `${Math.min((team.approvedCount / team.maxMembers) * 100, 100)}%` }} />
+                  <div className="h-2.5 overflow-hidden rounded-full bg-white/20">
+                    <div className="h-full rounded-full bg-success-container transition-all" style={{ width: `${Math.min((team.approvedCount / team.maxMembers) * 100, 100)}%` }} />
                   </div>
                 )}
-                <p className="mt-2 font-body text-body-sm text-light-on-primary-container">Ukuran tim: {team.roster.length} orang (pemilik + {team.approvedCount} anggota). Pemilik tidak memakai slot.</p>
+                <p className="font-body text-body-sm text-light-on-primary-container">Ukuran tim: {team.roster.length} orang. Pemilik tidak memakai slot.</p>
               </div>
             </section>
 
@@ -350,6 +359,7 @@ export default function TeamDetailPage({ token, onLogout }) {
           </>
         )}
       </main>
+      <AppFooter />
 
       {team?.isOwner && reviewingApplication && (
         <ApplicantReviewModal

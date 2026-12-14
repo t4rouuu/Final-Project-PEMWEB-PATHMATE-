@@ -48,10 +48,18 @@ textarea {
 @layer components {
   /* Kerangka halaman */
   .page-shell {
-    @apply min-h-screen bg-light-surface-container-low font-body text-light-on-surface;
+    @apply relative flex min-h-screen flex-col overflow-clip bg-light-surface font-body text-light-on-surface;
+  }
+  .page-shell::before {
+    content: '';
+    position: absolute;
+    inset: 4rem 0 auto;
+    height: 980px;
+    pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 980' preserveAspectRatio='none'%3E%3Cpath d='M-120 200 C160 40 320 460 580 300 C820 150 960 620 1240 340 C1380 200 1480 90 1560 140' fill='none' stroke='%23A3C6FF' stroke-width='190' stroke-linecap='round'/%3E%3Ccircle cx='1320' cy='760' r='240' fill='%23A3C6FF' fill-opacity='.65'/%3E%3Ccircle cx='110' cy='860' r='180' fill='%23A3C6FF' fill-opacity='.45'/%3E%3C/svg%3E") top center / 100% 980px no-repeat;
   }
   .page-container {
-    @apply mx-auto flex w-full max-w-7xl flex-col gap-6 px-5 py-8 sm:px-8;
+    @apply relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col gap-8 px-6 py-8;
   }
   .page-header {
     @apply flex flex-wrap items-end justify-between gap-4;
@@ -82,7 +90,7 @@ textarea {
 
   /* Kartu */
   .card {
-    @apply rounded-md border border-light-outline-variant bg-white shadow-sm;
+    @apply overflow-hidden rounded-md border border-light-outline-variant bg-light-surface-container-lowest shadow-sm;
   }
   .card-header {
     @apply flex items-center justify-between gap-3 border-b border-light-surface-container-high bg-light-surface-container-low px-6 py-4;

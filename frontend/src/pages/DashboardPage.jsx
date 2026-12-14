@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Alert from '../components/Alert.jsx'
 import ApplicationStatusBadge, { applicationStatusLabels } from '../components/ApplicationStatusBadge.jsx'
+import AppFooter from '../components/AppFooter.jsx'
 import Navbar from '../components/Navbar.jsx'
 import { dashboardApi } from '../services/api.js'
 import { ProgressBar, formatDate } from './GoalsPage.jsx'
@@ -37,12 +38,18 @@ function percent(count, total) {
   return total === 0 ? 0 : Math.round((count / total) * 100)
 }
 
-function MetricCard({ label, value, note, highlight = false }) {
+function MetricCard({ label, value, note, icon, highlight = false }) {
   return (
-    <article className={`flex flex-col justify-between gap-3 rounded-md p-5 shadow-sm ${highlight ? 'bg-light-primary-container text-white' : 'border border-light-outline-variant bg-white'}`}>
-      <h2 className={`font-label text-label-lg font-semibold ${highlight ? 'text-light-on-primary-container' : 'text-light-on-surface-variant'}`}>{label}</h2>
-      <p className="font-headline text-headline-lg tabular-nums">{value}</p>
-      {note && <p className={`font-body text-body-sm ${highlight ? 'text-light-on-primary-container' : 'text-light-on-surface-variant'}`}>{note}</p>}
+    <article className={`flex flex-col justify-between gap-4 rounded-md p-5 shadow-sm ${highlight ? 'relative overflow-hidden bg-light-primary-container text-white' : 'card'}`}>
+      {highlight && <svg aria-hidden="true" className="pointer-events-none absolute -bottom-8 -right-6 h-28 w-28 text-white opacity-10" viewBox="0 0 100 100" fill="none"><circle cx="50" cy="50" r="45" fill="currentColor" /></svg>}
+      <div className="relative z-10 flex items-center justify-between gap-2">
+        <h2 className={`font-label text-label-lg font-semibold ${highlight ? 'text-light-on-primary-container' : 'text-light-on-surface-variant'}`}>{label}</h2>
+        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${highlight ? 'bg-white/15 text-white' : 'bg-light-surface-container text-light-primary'}`}>
+          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">{icon}</span>
+        </span>
+      </div>
+      <p className={`relative z-10 font-headline text-headline-lg tabular-nums ${highlight ? 'text-white' : 'text-light-on-surface'}`}>{value}</p>
+      {note && <p className={`relative z-10 font-body text-body-sm ${highlight ? 'text-light-on-primary-container' : 'text-light-on-surface-variant'}`}>{note}</p>}
     </article>
   )
 }
@@ -53,14 +60,18 @@ function EmptyText({ children }) {
 
 function Overview({ overview }) {
   return (
-    <section aria-label="Ringkasan pribadi" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-      <MetricCard highlight label="Kesempatan dibuka" value={overview.openOpportunities} note="Status dibuka & tenggat belum lewat (slot tidak dijamin tersedia)" />
-      <MetricCard label="Lamaran saya" value={overview.myApplications} note="Semua lamaran yang pernah dikirim" />
-      <MetricCard label="Tim aktif" value={overview.activeTeams} note="Kesempatan milik saya + tim yang saya ikuti" />
-      <MetricCard label="Goal pribadi" value={overview.totalGoals} note={`${overview.totalTasks} tugas total`} />
+    <section aria-label="Ringkasan pribadi" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <MetricCard highlight icon="explore" label="Kesempatan dibuka" value={overview.openOpportunities} note="Status dibuka dan tenggat belum lewat" />
+      <MetricCard icon="send" label="Lamaran saya" value={overview.myApplications} note="Semua lamaran yang pernah dikirim" />
+      <MetricCard icon="groups" label="Tim aktif" value={overview.activeTeams} note="Tim yang kamu kelola atau ikuti" />
       <article className="card flex flex-col justify-between gap-3 p-5">
-        <h2 className="font-label text-label-lg font-semibold text-light-on-surface-variant">Penyelesaian tugas</h2>
-        <p className="font-headline text-headline-lg tabular-nums">{overview.taskCompletionRate}%</p>
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="font-label text-label-lg font-semibold text-light-on-surface-variant">Penyelesaian tugas</h2>
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-success-container text-on-success-container">
+            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
+          </span>
+        </div>
+        <p className="font-headline text-headline-lg tabular-nums text-light-on-surface">{overview.taskCompletionRate}%</p>
         <ProgressBar progress={overview.taskCompletionRate} />
         <p className="meta-text">{overview.completedTasks} dari {overview.totalTasks} tugas selesai</p>
       </article>
@@ -192,7 +203,7 @@ function GoalsCard({ goals, totalGoals }) {
     <section aria-label="Goal aktif" className={cardClass}>
       <div className={cardHeaderClass}>
         <h2 className="section-title">Goal terbaru</h2>
-        <Link to="/goals" className="btn-link">Goal Planner →</Link>
+        <Link to="/goals" className="btn-link">Perencana goal →</Link>
       </div>
       {goals.length ? (
         <ul className="divide-y divide-light-surface-container-high">
@@ -225,7 +236,7 @@ function ActivityCard({ activities }) {
     <section aria-label="Aktivitas terbaru" className={cardClass}>
       <div className={cardHeaderClass}>
         <h2 className="section-title">Aktivitas terbaru</h2>
-        <Link to="/teams" className="btn-link">Teams →</Link>
+        <Link to="/teams" className="btn-link">Tim saya →</Link>
       </div>
       {activities.length ? (
         <ul className="divide-y divide-light-surface-container-high">
@@ -249,7 +260,7 @@ function SkillsCard({ skills }) {
     <section aria-label="Skill saya" className={cardClass}>
       <div className={cardHeaderClass}>
         <h2 className="section-title">Skill saya</h2>
-        <Link to="/profile" className="btn-link">Profile →</Link>
+        <Link to="/profile" className="btn-link">Profil →</Link>
       </div>
       {skills.length ? (
         <ul className="flex flex-wrap gap-2 p-6">
@@ -333,36 +344,65 @@ export default function DashboardPage({ token, onLogout }) {
     <div className="page-shell">
       <Navbar onLogout={onLogout} />
       <main className="page-container">
-        <div className="page-header">
-          <div>
-            <p className="page-eyebrow">Dashboard</p>
-            <h1 className="page-title">
-              {data?.user?.fullName ? `Halo, ${data.user.fullName}` : 'Dashboard'}
-            </h1>
-            <p className="page-description">Pantau lamaran, tim, goal, dan skill-mu di satu tempat.</p>
+        <section className="grid items-stretch gap-4 lg:grid-cols-12" aria-label="Ringkasan dashboard">
+          <div className="relative overflow-hidden rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-6 shadow-sm lg:col-span-7 sm:p-8">
+            <svg aria-hidden="true" className="pointer-events-none absolute -bottom-12 -right-12 h-64 w-64 text-light-surface-container" viewBox="0 0 200 200" fill="none">
+              <circle cx="120" cy="120" r="90" fill="currentColor" />
+              <circle cx="150" cy="70" r="45" fill="currentColor" opacity=".6" />
+            </svg>
+            <div className="relative z-10 flex flex-col gap-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <span className="self-start rounded-full bg-light-secondary-container px-3 py-1 font-label text-label-md text-light-on-secondary-container">
+                  #01 PUSAT AKTIVITAS MAHASISWA
+                </span>
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="meta-text" aria-live="polite">
+                    {refreshing ? 'Memperbarui...' : lastUpdated ? `Diperbarui ${lastUpdated.toLocaleTimeString('id-ID')}` : ''}
+                  </span>
+                  <button type="button" onClick={() => load(false)} disabled={refreshing} className="btn-secondary btn-sm">
+                    Muat ulang
+                  </button>
+                </div>
+              </div>
+              <div className="flex flex-col gap-2">
+                <h1 className="font-headline text-4xl text-light-on-surface sm:text-display-lg">
+                  {data?.user?.fullName ? `Halo, ${data.user.fullName}` : 'Selamat datang kembali'}
+                </h1>
+                <p className="max-w-xl font-body text-body-lg text-light-on-surface-variant">
+                  Pantau lamaran aktif, pembaruan tim, dan target persiapanmu dalam satu tempat.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                <Link to="/opportunities" className="btn-primary">
+                  Jelajahi kesempatan
+                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+                </Link>
+                <Link to="/goals" className="btn-secondary">
+                  Buka perencana goal
+                </Link>
+              </div>
+            </div>
           </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="meta-text" aria-live="polite">
-              {refreshing ? 'Memperbarui...' : lastUpdated ? `Diperbarui ${lastUpdated.toLocaleTimeString('id-ID')}` : ''}
-            </span>
-            <button type="button" onClick={() => load(false)} disabled={refreshing} className="btn-secondary">
-              Muat ulang
-            </button>
+          <div className="relative min-h-[220px] overflow-hidden rounded-xl bg-light-primary p-6 shadow-md lg:col-span-5">
+            <div className="absolute inset-0 bg-gradient-to-br from-light-primary via-light-primary-container to-ink" />
+            <svg aria-hidden="true" className="absolute -bottom-16 -right-10 h-64 w-64 text-light-surface-container opacity-30" viewBox="0 0 200 200" fill="none">
+              <circle cx="120" cy="120" r="90" fill="currentColor" />
+              <circle cx="150" cy="70" r="45" fill="currentColor" opacity=".6" />
+            </svg>
+            <div className="relative z-10 flex h-full flex-col justify-between gap-8 text-white">
+              <span className="self-start rounded-full bg-light-surface-container-lowest px-3 py-1 font-label text-label-md text-light-on-surface">
+                SOROTAN TIM
+              </span>
+              <div className="flex flex-col gap-2">
+                <p className="font-mono text-mono-md text-light-on-primary-container">{data?.overview.activeTeams || 0} TIM AKTIF</p>
+                <h2 className="font-headline text-headline-md">Bangun tim, selesaikan target, raih kesempatan.</h2>
+                <Link to="/teams" className="mt-1 self-start font-label text-label-lg text-white underline underline-offset-4">
+                  Kelola tim →
+                </Link>
+              </div>
+            </div>
           </div>
-        </div>
-
-        <nav aria-label="Pintasan modul" className="flex flex-wrap gap-2">
-          {[
-            ['/opportunities', 'Opportunities'],
-            ['/teams', 'Teams'],
-            ['/goals', 'Goal Planner'],
-            ['/profile', 'Profile'],
-          ].map(([to, label]) => (
-            <Link key={to} to={to} className="btn-secondary btn-sm">
-              {label}
-            </Link>
-          ))}
-        </nav>
+        </section>
 
         {error && <Alert>{error}</Alert>}
 
@@ -390,6 +430,7 @@ export default function DashboardPage({ token, onLogout }) {
           </>
         )}
       </main>
+      <AppFooter />
     </div>
   )
 }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Alert from '../components/Alert.jsx'
+import AppFooter from '../components/AppFooter.jsx'
 import Navbar from '../components/Navbar.jsx'
 import { goalApi } from '../services/api.js'
 
@@ -146,34 +147,51 @@ function GoalFormModal({ token, goal, options, onClose, onSaved, onLogout }) {
 
 function GoalCard({ goal, onEdit, onDelete, deleting }) {
   return (
-    <article className="card flex flex-col gap-3 p-5">
-      <div className="flex items-start justify-between gap-3">
-        <h3 className="card-title">{goal.title}</h3>
-        <span className="chip shrink-0 tabular-nums">{goal.progress}%</span>
-      </div>
-      {goal.description && <p className="line-clamp-3 whitespace-pre-line font-body text-body-md text-light-on-surface-variant">{goal.description}</p>}
-      <div className="flex flex-col gap-1 font-body text-body-md text-light-on-surface-variant">
-        <span>Tenggat: {formatDate(goal.deadline)}</span>
-        <span>
-          Kesempatan: {goal.opportunity ? `${goal.opportunity.title}${goal.opportunity.status === 'CLOSED' ? ' (ditutup)' : ''}` : 'Tidak ditautkan'}
-        </span>
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <ProgressBar progress={goal.progress} />
-        <span className="meta-text tabular-nums">
-          {goal.completedTasks}/{goal.totalTasks} tugas selesai
-        </span>
-      </div>
-      <div className="mt-auto flex flex-wrap items-center gap-3 border-t border-light-surface-container-high pt-3">
-        <Link to={`/goals/${goal.id}`} className="btn-link">
-          Lihat tugas →
-        </Link>
-        <button type="button" onClick={() => onEdit(goal)} className="btn-link ml-auto">
-          Ubah
-        </button>
-        <button type="button" onClick={() => onDelete(goal)} disabled={deleting} className="btn-link-danger">
-          {deleting ? 'Menghapus...' : 'Hapus'}
-        </button>
+    <article className="card group flex flex-col transition-all duration-150 hover:-translate-y-0.5 hover:shadow-lg">
+      <header className="flex items-start justify-between gap-3 border-b border-light-surface-container-high bg-light-surface-container-low px-5 py-4">
+        <div className="flex min-w-0 items-start gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-light-secondary-container text-light-primary">
+            <span className="material-symbols-outlined" aria-hidden="true">flag</span>
+          </span>
+          <div className="min-w-0">
+            <span className="font-label text-label-md font-semibold uppercase tracking-wide text-light-primary">
+              {goal.opportunity ? 'Goal terkait kesempatan' : 'Goal pribadi'}
+            </span>
+            <h3 className="mt-1 line-clamp-2 font-body text-title-lg font-semibold text-light-on-surface">{goal.title}</h3>
+          </div>
+        </div>
+        <span className="shrink-0 rounded-full bg-light-surface-container px-2.5 py-1 font-mono text-mono-md font-semibold tabular-nums text-light-primary">{goal.progress}%</span>
+      </header>
+      <div className="flex flex-1 flex-col gap-4 p-5">
+        {goal.description && <p className="line-clamp-2 whitespace-pre-line font-body text-body-md text-light-on-surface-variant">{goal.description}</p>}
+        <div className="flex flex-col gap-1.5">
+          <div className="flex items-center justify-between gap-3 font-body text-body-sm text-light-on-surface-variant">
+            <span>Progres tugas</span>
+            <span className="tabular-nums">{goal.completedTasks} dari {goal.totalTasks} selesai</span>
+          </div>
+          <ProgressBar progress={goal.progress} />
+        </div>
+        <div className="grid gap-2 rounded-md border border-light-surface-container-high bg-light-surface-container-low p-3.5">
+          <p className="flex items-start gap-2 font-body text-body-sm text-light-on-surface-variant">
+            <span className="material-symbols-outlined text-base text-light-primary" aria-hidden="true">event</span>
+            <span>Tenggat: <strong className="font-semibold text-light-on-surface">{formatDate(goal.deadline)}</strong></span>
+          </p>
+          <p className="flex items-start gap-2 font-body text-body-sm text-light-on-surface-variant">
+            <span className="material-symbols-outlined text-base text-light-primary" aria-hidden="true">explore</span>
+            <span className="line-clamp-1">Kesempatan: <strong className="font-semibold text-light-on-surface">{goal.opportunity ? `${goal.opportunity.title}${goal.opportunity.status === 'CLOSED' ? ' (ditutup)' : ''}` : 'Tidak ditautkan'}</strong></span>
+          </p>
+        </div>
+        <div className="mt-auto flex flex-wrap items-center gap-3 border-t border-light-surface-container-high pt-3">
+          <Link to={`/goals/${goal.id}`} className="btn-link">
+            Lihat tugas →
+          </Link>
+          <button type="button" onClick={() => onEdit(goal)} className="btn-link ml-auto">
+            Ubah
+          </button>
+          <button type="button" onClick={() => onDelete(goal)} disabled={deleting} className="btn-link-danger">
+            {deleting ? 'Menghapus...' : 'Hapus'}
+          </button>
+        </div>
       </div>
     </article>
   )
@@ -243,20 +261,65 @@ export default function GoalsPage({ token, onLogout }) {
     }
   }
 
+  const totalTasks = goals.reduce((sum, goal) => sum + goal.totalTasks, 0)
+  const completedTasks = goals.reduce((sum, goal) => sum + goal.completedTasks, 0)
+  const completionRate = totalTasks ? Math.round((completedTasks / totalTasks) * 100) : 0
+
   return (
     <div className="page-shell">
       <Navbar onLogout={onLogout} />
       <main className="page-container">
-        <div className="page-header">
-          <div>
-            <p className="page-eyebrow">Goal Planner</p>
-            <h1 className="page-title">Goal saya</h1>
-            <p className="page-description">Pecah targetmu menjadi tugas kecil dan pantau progresnya.</p>
+        <section aria-label="Ringkasan goal" className="grid items-stretch gap-6 lg:grid-cols-12">
+          <div className="relative flex flex-col justify-between gap-6 overflow-hidden rounded-xl bg-light-primary-container p-6 text-white shadow-md sm:p-8 lg:col-span-7">
+            <svg aria-hidden="true" className="pointer-events-none absolute -bottom-10 -right-10 h-64 w-64 text-white opacity-10" viewBox="0 0 200 200" fill="none">
+              <circle cx="110" cy="110" r="88" fill="currentColor" />
+              <circle cx="150" cy="60" r="44" fill="currentColor" />
+            </svg>
+            <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
+              <span className="rounded-full bg-white px-3 py-1 font-label text-label-md text-light-primary">PERENCANA PERTUMBUHAN DIRI</span>
+              <span className="font-mono text-mono-md text-light-on-primary-container">{goals.length} GOAL AKTIF</span>
+            </div>
+            <div className="relative z-10">
+              <h1 className="font-headline text-4xl sm:text-display-lg">Rencanakan progresmu, langkah demi langkah</h1>
+              <p className="mt-2 max-w-xl font-body text-body-lg text-light-on-primary-container">
+                Pecah persiapan kompetisi dan target pribadi menjadi tugas yang bisa ditindaklanjuti.
+              </p>
+            </div>
+            <div className="relative z-10 flex flex-col gap-2">
+              <div className="flex items-center justify-between gap-3 font-label text-label-md text-light-on-primary-container">
+                <span>Penyelesaian seluruh tugas</span>
+                <span className="font-mono tabular-nums">{completedTasks}/{totalTasks} tugas · {completionRate}%</span>
+              </div>
+              <div className="h-2.5 overflow-hidden rounded-full bg-white/20">
+                <div className="h-full rounded-full bg-success-container transition-all" style={{ width: `${completionRate}%` }} />
+              </div>
+            </div>
           </div>
-          <button type="button" onClick={() => { setNotice(''); setEditing({}) }} className="btn-primary">
-            + Buat goal
-          </button>
-        </div>
+          <section className="card flex flex-col justify-between lg:col-span-5">
+            <header className="card-header">
+              <h2 className="font-body text-title-lg font-semibold">Fokus &amp; ringkasan</h2>
+              <span className="chip">{totalTasks - completedTasks} tugas tersisa</span>
+            </header>
+            <div className="flex flex-col gap-5 p-6">
+              <div className="grid grid-cols-3 gap-3">
+                {[
+                  [goals.length, 'Goal aktif'],
+                  [completedTasks, 'Tugas selesai'],
+                  [totalTasks - completedTasks, 'Tugas tersisa'],
+                ].map(([value, label]) => (
+                  <div key={label} className="flex flex-col gap-1 rounded-md border border-light-surface-container-high bg-light-surface-container-low p-3">
+                    <span className="font-headline text-headline-md tabular-nums text-light-primary">{value}</span>
+                    <span className="font-body text-body-sm text-light-on-surface-variant">{label}</span>
+                  </div>
+                ))}
+              </div>
+              <button type="button" onClick={() => { setNotice(''); setEditing({}) }} className="btn-primary w-full">
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+                Buat goal baru
+              </button>
+            </div>
+          </section>
+        </section>
 
         {notice && <Alert success>{notice}</Alert>}
         {error && <Alert>{error}</Alert>}
@@ -277,6 +340,7 @@ export default function GoalsPage({ token, onLogout }) {
           )
         )}
       </main>
+      <AppFooter />
 
       {editing && (
         <GoalFormModal

@@ -161,8 +161,32 @@ router.get(
         take: pageSize,
       }),
     ])
+    const approvedApplications = opportunities.length
+      ? await prisma.application.groupBy({
+          by: ['opportunityId'],
+          where: {
+            opportunityId: { in: opportunities.map((opportunity) => opportunity.id) },
+            status: 'APPROVED',
+          },
+          _count: { _all: true },
+        })
+      : []
+    const approvedCountByOpportunity = new Map(
+      approvedApplications.map((application) => [application.opportunityId, application._count._all]),
+    )
+    const data = opportunities.map((opportunity) => {
+      const approvedCount = approvedCountByOpportunity.get(opportunity.id) || 0
+      const remainingSlots =
+        opportunity.maxMembers === null ? null : Math.max(opportunity.maxMembers - approvedCount, 0)
+      return {
+        ...opportunity,
+        approvedCount,
+        remainingSlots,
+        isFull: opportunity.maxMembers !== null && remainingSlots === 0,
+      }
+    })
     return response.json({
-      data: opportunities,
+      data,
       meta: { page, pageSize, total, totalPages: Math.ceil(total / pageSize) },
     })
   }),
@@ -342,11 +366,11 @@ router.post(
   asyncHandler(async (request, response) => {
     const { opportunityId } = request.params
     if (!uuidPattern.test(opportunityId)) return response.status(400).json({ message: 'ID kesempatan tidak valid.' })
-    const message = request.body?.message
-    if (message !== undefined && (typeof message !== 'string' || message.trim().length > 1000)) {
+    const cvReference = request.body?.message
+    if (typeof cvReference !== 'string' || !cvReference.trim() || cvReference.trim().length > 1000) {
       return response.status(400).json({
-        message: 'Periksa kembali pesan lamaran.',
-        errors: { message: ['Pesan lamaran maksimal 1000 karakter.'] },
+        message: 'Periksa kembali informasi CV.',
+        errors: { message: ['Nama atau tautan file CV wajib diisi dan maksimal 1000 karakter.'] },
       })
     }
     try {
@@ -370,7 +394,7 @@ router.post(
             data: {
               opportunityId,
               applicantId: request.userId,
-              message: message?.trim() || null,
+              message: cvReference.trim(),
             },
             include: { opportunity: { select: { id: true, title: true } } },
           })

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Alert from '../components/Alert.jsx'
+import AppFooter from '../components/AppFooter.jsx'
 import Navbar from '../components/Navbar.jsx'
 import ApplicationStatusBadge, { applicationStatusLabels } from '../components/ApplicationStatusBadge.jsx'
 import { opportunityApi } from '../services/api.js'
@@ -154,7 +155,7 @@ export default function OpportunitiesPage({ token, onLogout }) {
   const [applications, setApplications] = useState([])
   const [selected, setSelected] = useState(null)
   const [ownerApplications, setOwnerApplications] = useState([])
-  const [applicationMessage, setApplicationMessage] = useState('')
+  const [applicationCvReference, setApplicationCvReference] = useState('')
   const [detailError, setDetailError] = useState('')
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('')
@@ -271,9 +272,14 @@ export default function OpportunitiesPage({ token, onLogout }) {
   async function submitApplication(event) {
     event.preventDefault()
     if (!selected) return
+    const cvReference = applicationCvReference.trim()
+    if (!cvReference) {
+      setDetailError('Nama atau tautan file CV wajib diisi.')
+      return
+    }
     try {
-      await opportunityApi.apply(token, selected.id, applicationMessage)
-      setApplicationMessage('')
+      await opportunityApi.apply(token, selected.id, cvReference)
+      setApplicationCvReference('')
       await openDetails(selected.id)
       setNotice('Lamaran berhasil dikirim.')
       await loadCurrentTab()
@@ -293,18 +299,39 @@ export default function OpportunitiesPage({ token, onLogout }) {
       <Navbar onLogout={onLogout} />
 
       <main className="page-container">
-        <div className="page-header">
-          <div>
-            <p className="page-eyebrow">Opportunities</p>
-            <h1 className="page-title">Kesempatan untuk ide berikutnya.</h1>
-            <p className="page-description">
-              Jelajahi proyek dan kompetisi kampus, temukan skill yang dibutuhkan, lalu bergabung dengan tim yang tepat.
-            </p>
+        <section className="relative flex min-h-[300px] flex-col justify-between gap-8 overflow-hidden rounded-xl bg-light-primary p-6 text-white shadow-md sm:p-8">
+          <div className="absolute inset-0 bg-gradient-to-r from-light-primary/95 via-light-primary/75 to-light-primary/40" />
+          <svg aria-hidden="true" className="pointer-events-none absolute -right-10 -top-20 h-80 w-80 text-light-surface-wave opacity-20" viewBox="0 0 200 200" fill="none">
+            <circle cx="100" cy="100" r="88" fill="currentColor" />
+            <circle cx="150" cy="70" r="44" fill="currentColor" />
+          </svg>
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
+            <span className="self-start rounded-full border border-white/25 bg-white/10 px-3 py-1 font-label text-label-md">
+              JELAJAHI · RENCANAKAN · TERHUBUNG
+            </span>
+            <span className="font-mono text-mono-md text-light-on-primary-container">JARINGAN KAMPUS</span>
           </div>
-          <button type="button" onClick={() => setFormOpportunity(null)} className="btn-primary">
-            + Buat kesempatan
-          </button>
-        </div>
+          <div className="relative z-10 grid items-end gap-6 lg:grid-cols-12">
+            <div className="flex flex-col gap-2 lg:col-span-8">
+              <h1 className="font-headline text-4xl uppercase tracking-tight sm:text-display-lg">
+                Temukan peluang, bangun bersama
+              </h1>
+              <p className="max-w-xl font-body text-body-lg text-light-on-primary-container">
+                Cari kompetisi, hackathon, dan proyek kampus yang membutuhkan skill-mu.
+              </p>
+            </div>
+            <div className="flex items-center justify-between gap-4 rounded-md border border-white/20 bg-ink/80 p-4 text-white lg:col-span-4">
+              <div>
+                <p className="font-headline text-headline-lg tabular-nums">{pagination?.total ?? opportunities.length}</p>
+                <p className="font-body text-body-sm text-light-on-primary-container">kesempatan ditemukan</p>
+              </div>
+              <button type="button" onClick={() => setFormOpportunity(null)} className="btn-secondary shrink-0">
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+                Buat kesempatan
+              </button>
+            </div>
+          </div>
+        </section>
 
         <div className="flex flex-wrap gap-2 border-b border-light-outline-variant">
           {[
@@ -332,19 +359,39 @@ export default function OpportunitiesPage({ token, onLogout }) {
         </div>
 
         {tab === 'discover' && (
-          <form onSubmit={submitFilters} className="card grid gap-3 p-4 sm:grid-cols-[1fr_180px_180px_auto]">
-            <label className="sr-only" htmlFor="opportunity-search">Cari kesempatan</label>
-            <input id="opportunity-search" className={inputClass} placeholder="Cari judul, deskripsi, atau kategori..." value={search} onChange={(event) => setSearch(event.target.value)} />
-            <label className="sr-only" htmlFor="opportunity-category">Kategori</label>
-            <select id="opportunity-category" className={inputClass} value={category} onChange={(event) => setCategory(event.target.value)}>
-              <option value="">Semua kategori</option>
-              {category && !categories.includes(category) && <option value={category}>{category}</option>}
-              {categories.map((item) => <option key={item} value={item}>{item}</option>)}
-            </select>
-            <label className="sr-only" htmlFor="opportunity-skill">Skill yang dibutuhkan</label>
-            <input id="opportunity-skill" className={inputClass} placeholder="Skill (mis. React)" value={skill} onChange={(event) => setSkill(event.target.value)} />
-            <button className={buttonClass} type="submit">Cari kesempatan</button>
-          </form>
+          <section aria-label="Pencarian dan filter kesempatan" className="card">
+            <header className="flex flex-wrap items-center justify-between gap-3 border-b border-light-surface-container-high bg-light-surface-container-low px-6 py-4">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-light-primary-container text-white">
+                  <span className="material-symbols-outlined text-[16px]" aria-hidden="true">tune</span>
+                </span>
+                <h2 className="font-body text-title-lg font-semibold">Temukan tim berikutnya</h2>
+              </div>
+              <span className="chip">{pagination?.total ?? opportunities.length} kesempatan</span>
+            </header>
+            <form onSubmit={submitFilters} className="grid items-end gap-4 p-6 lg:grid-cols-12">
+              <label className="form-label lg:col-span-6" htmlFor="opportunity-search">
+                Cari kesempatan
+                <span className="relative flex items-center">
+                  <span className="material-symbols-outlined pointer-events-none absolute left-3.5 text-[20px] text-light-on-surface-variant" aria-hidden="true">search</span>
+                  <input id="opportunity-search" className={`${inputClass} rounded-full pl-10`} placeholder="Judul, skill, atau kategori..." value={search} onChange={(event) => setSearch(event.target.value)} />
+                </span>
+              </label>
+              <label className="form-label lg:col-span-2" htmlFor="opportunity-category">
+                Kategori
+                <select id="opportunity-category" className={`${inputClass} rounded-full`} value={category} onChange={(event) => setCategory(event.target.value)}>
+                  <option value="">Semua kategori</option>
+                  {category && !categories.includes(category) && <option value={category}>{category}</option>}
+                  {categories.map((item) => <option key={item} value={item}>{item}</option>)}
+                </select>
+              </label>
+              <label className="form-label lg:col-span-2" htmlFor="opportunity-skill">
+                Skill
+                <input id="opportunity-skill" className={`${inputClass} rounded-full`} placeholder="Contoh: React" value={skill} onChange={(event) => setSkill(event.target.value)} />
+              </label>
+              <button className={`${buttonClass} lg:col-span-2`} type="submit">Cari</button>
+            </form>
+          </section>
         )}
 
         {error && <Alert>{error}</Alert>}
@@ -376,20 +423,40 @@ export default function OpportunitiesPage({ token, onLogout }) {
           applications.length ? (
             <div className="grid gap-4 md:grid-cols-2">
               {applications.map((application) => (
-                <article key={application.id} className="card p-5">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <p className="font-label text-label-md font-bold uppercase tracking-wide text-light-primary">{application.opportunity.category}</p>
-                      <h2 className="card-title mt-1">{application.opportunity.title}</h2>
+                <article key={application.id} className="card group flex flex-col transition-shadow duration-150 hover:shadow-md">
+                  <header className="flex items-center justify-between gap-3 border-b border-light-surface-container-high bg-light-surface-container-low px-5 py-4">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-light-secondary-container text-light-primary">
+                        <span className="material-symbols-outlined text-[18px]" aria-hidden="true">explore</span>
+                      </span>
+                      <div className="min-w-0">
+                        <p className="font-label text-label-md font-semibold text-light-primary">{application.opportunity.category}</p>
+                        <h2 className="truncate font-body text-title-lg font-semibold text-light-on-surface">{application.opportunity.title}</h2>
+                      </div>
                     </div>
                     <ApplicationStatusBadge status={application.status} />
+                  </header>
+                  <div className="flex flex-1 flex-col p-5">
+                    <div className="flex flex-wrap gap-x-5 gap-y-2 text-light-on-surface-variant">
+                      <span className="inline-flex items-center gap-1.5 font-body text-body-sm">
+                        <span className="material-symbols-outlined text-base" aria-hidden="true">person</span>
+                        {application.opportunity.owner.fullName}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 font-body text-body-sm">
+                        <span className="material-symbols-outlined text-base" aria-hidden="true">event</span>
+                        Dikirim {formatDate(application.createdAt)}
+                      </span>
+                    </div>
+                    {application.message && (
+                      <p className="mt-4 rounded-md border border-light-surface-container-high bg-light-surface-container-low p-3 font-body text-body-md leading-6 text-light-on-surface">
+                        <span className="mb-1 block font-semibold">CV</span>
+                        {application.message}
+                      </p>
+                    )}
+                    <button type="button" onClick={() => openDetails(application.opportunity.id)} className="btn-link mt-auto self-start pt-5">
+                      Lihat kesempatan →
+                    </button>
                   </div>
-                  <p className="mt-3 font-body text-body-md text-light-on-surface-variant">Pemilik: {application.opportunity.owner.fullName}</p>
-                  <p className="meta-text mt-1">Dikirim {formatDate(application.createdAt)}</p>
-                  {application.message && <p className="mt-3 font-body text-body-md leading-6 text-light-on-surface">{application.message}</p>}
-                  <button type="button" onClick={() => openDetails(application.opportunity.id)} className="btn-link mt-4">
-                    Lihat kesempatan →
-                  </button>
                 </article>
               ))}
             </div>
@@ -398,27 +465,62 @@ export default function OpportunitiesPage({ token, onLogout }) {
           <>
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {opportunities.map((opportunity) => (
-              <article key={opportunity.id} className="card flex flex-col p-5 transition-shadow duration-150 hover:shadow-md">
-                <div className="flex items-start justify-between gap-3">
-                  <span className="rounded-full bg-light-secondary-container px-3 py-1 font-label text-label-md font-bold text-light-on-secondary-container">{opportunity.category}</span>
+              <article key={opportunity.id} className="card flex h-full flex-col p-5 transition-shadow duration-150 hover:shadow-md">
+                <div className="-mx-5 -mt-5 mb-3 flex items-center justify-between gap-3 bg-light-primary-container px-5 py-3 text-white">
+                  <h2 className="line-clamp-2 font-headline text-title-lg text-white">{opportunity.title}</h2>
                   {tab === 'mine' && (
-                    <span className={`rounded-full px-2.5 py-1 font-label text-label-md font-bold ${opportunity.status === 'OPEN' ? 'bg-success-container text-on-success-container' : 'bg-light-surface-container text-light-on-surface-variant'}`}>
+                    <span className={`shrink-0 rounded-full px-2.5 py-1 font-label text-label-md font-semibold ${opportunity.status === 'OPEN' ? 'bg-success-container text-on-success-container' : 'bg-light-surface-container text-light-on-surface-variant'}`}>
                       {opportunity.status === 'OPEN' ? 'Dibuka' : 'Ditutup'}
                     </span>
                   )}
                 </div>
-                <h2 className="card-title mt-4">{opportunity.title}</h2>
-                <p className="mt-2 line-clamp-3 font-body text-body-md leading-6 text-light-on-surface-variant">{opportunity.description}</p>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {opportunity.requiredSkills.slice(0, 4).map((skill) => (
-                    <span key={skill} className="chip">{skill}</span>
-                  ))}
+                <div className="mt-3 rounded-md border border-light-surface-container-high bg-light-surface-container-low p-3">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-light-secondary-container text-light-primary">
+                          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">groups</span>
+                        </span>
+                        <div>
+                          <p className="font-label text-label-md font-semibold text-light-on-surface">
+                            {opportunity.maxMembers === null
+                              ? `${opportunity.approvedCount} anggota · tanpa batas`
+                              : `${opportunity.approvedCount} / ${opportunity.maxMembers} anggota`}
+                          </p>
+                          <p className="font-body text-body-sm text-light-on-surface-variant">
+                            {opportunity.maxMembers === null
+                              ? 'Kapasitas tim tidak dibatasi'
+                              : opportunity.isFull
+                                ? 'Tim sudah penuh'
+                                : `${opportunity.remainingSlots} slot tersisa`}
+                          </p>
+                        </div>
+                      </div>
+                      {opportunity.isFull && <span className="rounded-full bg-warning-container px-2.5 py-0.5 font-label text-label-md font-semibold text-on-warning-container">Penuh</span>}
+                    </div>
+                    {opportunity.maxMembers !== null && (
+                      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-light-surface-container-high">
+                        <div
+                          className={`h-full rounded-full transition-all ${opportunity.isFull ? 'bg-light-error' : 'bg-light-primary'}`}
+                          style={{ width: `${Math.min((opportunity.approvedCount / opportunity.maxMembers) * 100, 100)}%` }}
+                        />
+                      </div>
+                    )}
                 </div>
-                <div className="mt-auto flex items-center justify-between gap-3 border-t border-light-surface-container-high pt-5 mt-5">
-                  <span className="meta-text">{tab === 'mine' ? `${opportunity._count.applications} lamaran` : opportunity.owner.fullName}</span>
-                  <button type="button" onClick={() => openDetails(opportunity.id)} className="btn-link">
-                    Detail →
-                  </button>
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-light-on-surface-variant">
+                    <span className="inline-flex items-center gap-1.5 font-body text-body-sm">
+                      <span className="material-symbols-outlined text-base" aria-hidden="true">person</span>
+                      {tab === 'mine' ? `${opportunity._count.applications} lamaran` : opportunity.owner.fullName}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 font-body text-body-sm">
+                      <span className="material-symbols-outlined text-base" aria-hidden="true">event</span>
+                      {formatDate(opportunity.deadline)}
+                    </span>
+                </div>
+                <div className="mt-auto flex items-center justify-between gap-3 border-t border-light-surface-container-high pt-3 mt-4">
+                    <span className="font-label text-label-md text-light-primary">{opportunity.location || 'Lokasi fleksibel'}</span>
+                    <button type="button" onClick={() => openDetails(opportunity.id)} className="btn-link">
+                      Lihat detail →
+                    </button>
                 </div>
               </article>
             ))}
@@ -443,6 +545,7 @@ export default function OpportunitiesPage({ token, onLogout }) {
           />
         )}
       </main>
+      <AppFooter />
 
       {formOpportunity !== undefined && (
         <OpportunityForm
@@ -456,19 +559,31 @@ export default function OpportunitiesPage({ token, onLogout }) {
 
       {selected && !detailLoading && (
         <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelected(null) }}>
-          <section className="modal-panel max-w-3xl" role="dialog" aria-modal="true" aria-labelledby="opportunity-detail-title">
-            {detailError && <div className="mb-4"><Alert>{detailError}</Alert></div>}
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <span className="rounded-full bg-light-secondary-container px-3 py-1 font-label text-label-md font-bold text-light-on-secondary-container">{selected.category}</span>
-                <h2 id="opportunity-detail-title" className="section-title mt-3">{selected.title}</h2>
+          <section className="modal-panel max-w-5xl overflow-hidden p-0" role="dialog" aria-modal="true" aria-labelledby="opportunity-detail-title">
+            {detailError && <div className="px-6 pt-6"><Alert>{detailError}</Alert></div>}
+            <header className="relative overflow-hidden bg-light-primary-container p-6 text-white sm:p-8">
+              <svg aria-hidden="true" className="pointer-events-none absolute -right-12 -top-16 h-64 w-64 text-white opacity-10" viewBox="0 0 200 200" fill="none">
+                <circle cx="100" cy="100" r="90" fill="currentColor" />
+              </svg>
+              <div className="relative z-10 flex items-start justify-between gap-4">
+                <div className="flex flex-col gap-4">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="rounded-full border border-white/25 bg-white/10 px-3 py-1 font-label text-label-md">{selected.category}</span>
+                    <span className={`rounded-full px-3 py-1 font-label text-label-md ${selected.status === 'OPEN' ? 'bg-success-container text-on-success-container' : 'bg-white/15 text-white'}`}>{selected.status === 'OPEN' ? 'Dibuka' : 'Ditutup'}</span>
+                    <span className="rounded-full bg-ink/40 px-3 py-1 font-mono text-mono-md">{formatDate(selected.deadline)}</span>
+                  </div>
+                  <div>
+                    <h2 id="opportunity-detail-title" className="font-headline text-3xl sm:text-display-lg">{selected.title}</h2>
+                    <p className="mt-2 font-body text-body-md text-light-on-primary-container">Dibuat oleh {selected.owner.fullName}{selected.owner.department ? ` · ${selected.owner.department}` : ''}</p>
+                  </div>
+                </div>
+                <button type="button" onClick={() => setSelected(null)} className="modal-close bg-white/10 text-white hover:bg-white/20 hover:text-white" aria-label="Tutup detail">
+                  <span className="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+                </button>
               </div>
-              <button type="button" onClick={() => setSelected(null)} className="modal-close" aria-label="Tutup detail">
-                <span className="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
-              </button>
-            </div>
-            <p className="meta-text mt-2">Oleh {selected.owner.fullName}{selected.owner.department ? ` · ${selected.owner.department}` : ''}</p>
-            <div className="mt-5 grid gap-3 rounded-md bg-light-surface-container-low p-4 font-body text-body-md sm:grid-cols-3">
+            </header>
+            <div className="p-6 sm:p-8">
+            <div className="grid gap-3 rounded-md border border-light-surface-container-high bg-light-surface-container-low p-4 font-body text-body-md sm:grid-cols-3">
               <p><span className="meta-text block">Lokasi</span><strong>{selected.location || 'Fleksibel'}</strong></p>
               <p><span className="meta-text block">Tenggat</span><strong>{formatDate(selected.deadline)}</strong></p>
               <p><span className="meta-text block">Kapasitas</span><strong>{selected.maxMembers || 'Tidak dibatasi'}</strong></p>
@@ -498,7 +613,7 @@ export default function OpportunitiesPage({ token, onLogout }) {
                           <ApplicationStatusBadge status={application.status} />
                         </div>
                         <p className="meta-text mt-1">{application.applicant.department || 'Jurusan belum diisi'} · Semester {application.applicant.semester}</p>
-                        {application.message && <p className="mt-2 font-body text-body-md text-light-on-surface">{application.message}</p>}
+                        {application.message && <p className="mt-2 font-body text-body-md text-light-on-surface"><strong>CV: </strong>{application.message}</p>}
                       </article>
                     ))}
                   </div>
@@ -515,13 +630,14 @@ export default function OpportunitiesPage({ token, onLogout }) {
                   </p>
                 ) : selected.status === 'OPEN' ? (
                   <>
-                    <label className="form-label" htmlFor="application-message">Pesan untuk pemilik (opsional)</label>
-                    <textarea id="application-message" className={`${inputClass} mt-2`} rows="3" maxLength="1000" value={applicationMessage} onChange={(event) => setApplicationMessage(event.target.value)} placeholder="Ceritakan singkat kenapa kamu tertarik..." />
+                    <label className="form-label" htmlFor="application-cv">Nama atau tautan file CV <span aria-hidden="true">*</span></label>
+                    <input id="application-cv" className={`${inputClass} mt-2`} type="text" maxLength="1000" required value={applicationCvReference} onChange={(event) => setApplicationCvReference(event.target.value)} placeholder="Contoh: CV_Nama.pdf atau tautan CV" />
                     <button type="submit" className={`${buttonClass} mt-4`}>Kirim lamaran</button>
                   </>
                 ) : <p className="rounded-sm bg-light-surface-container p-4 font-body text-body-md text-light-on-surface-variant">Kesempatan ini sudah ditutup.</p>}
               </form>
             )}
+            </div>
           </section>
         </div>
       )}

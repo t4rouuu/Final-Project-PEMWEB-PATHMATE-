@@ -110,12 +110,12 @@ export default function ApplicantReviewModal({ application, isFull, pending, err
             )}
           </Section>
 
-          <Section title="Pesan lamaran">
+          <Section title="Informasi CV">
             <p className="meta-text">Dikirim {formatDateTime(application.createdAt)}</p>
             {application.message ? (
               <p className="whitespace-pre-wrap rounded-sm bg-light-surface-container-low p-3 font-body text-body-md leading-6">{application.message}</p>
             ) : (
-              <EmptyText>Pelamar tidak menulis pesan lamaran.</EmptyText>
+              <EmptyText>Pelamar belum mencantumkan informasi CV.</EmptyText>
             )}
           </Section>
 
