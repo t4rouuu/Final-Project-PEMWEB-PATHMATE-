@@ -166,7 +166,22 @@ router.get(
 
     const applications = await prisma.application.findMany({
       where: { opportunityId },
-      include: { applicant: { select: { id: true, fullName: true, department: true, semester: true, bio: true } } },
+      include: {
+        applicant: {
+          select: {
+            id: true,
+            fullName: true,
+            department: true,
+            semester: true,
+            bio: true,
+            portfolioUrl: true,
+            skills: {
+              select: { level: true, skill: { select: { id: true, name: true } } },
+              orderBy: { createdAt: 'asc' },
+            },
+          },
+        },
+      },
       orderBy: { createdAt: 'asc' },
     })
     return response.json({ data: applications })

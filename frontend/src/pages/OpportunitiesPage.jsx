@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Alert from '../components/Alert.jsx'
+import ApplicationStatusBadge, { applicationStatusLabels } from '../components/ApplicationStatusBadge.jsx'
 import { opportunityApi } from '../services/api.js'
 
 const inputClass =
@@ -259,6 +260,9 @@ export default function OpportunitiesPage({ token, onLogout }) {
             PATHMATE<span className="text-blue-600">.</span>
           </Link>
           <nav className="flex items-center gap-2 sm:gap-4">
+            <Link to="/teams" className="rounded-full px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100">
+              Tim
+            </Link>
             <Link to="/profile" className="rounded-full px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100">
               Profil
             </Link>
@@ -339,7 +343,7 @@ export default function OpportunitiesPage({ token, onLogout }) {
                       <p className="text-xs font-bold uppercase tracking-wide text-blue-700">{application.opportunity.category}</p>
                       <h2 className="mt-1 text-lg font-bold">{application.opportunity.title}</h2>
                     </div>
-                    <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-900">{application.status}</span>
+                    <ApplicationStatusBadge status={application.status} />
                   </div>
                   <p className="mt-3 text-sm text-slate-600">Pemilik: {application.opportunity.owner.fullName}</p>
                   <p className="mt-1 text-xs text-slate-500">Dikirim {formatDate(application.createdAt)}</p>
@@ -437,7 +441,7 @@ export default function OpportunitiesPage({ token, onLogout }) {
                       <article key={application.id} className="py-4">
                         <div className="flex flex-wrap justify-between gap-2">
                           <strong>{application.applicant.fullName}</strong>
-                          <span className="text-xs font-bold text-amber-800">{application.status}</span>
+                          <ApplicationStatusBadge status={application.status} />
                         </div>
                         <p className="mt-1 text-xs text-slate-500">{application.applicant.department || 'Jurusan belum diisi'} · Semester {application.applicant.semester}</p>
                         {application.message && <p className="mt-2 text-sm text-slate-700">{application.message}</p>}
@@ -445,13 +449,15 @@ export default function OpportunitiesPage({ token, onLogout }) {
                     ))}
                   </div>
                 ) : <p className="mt-3 text-sm text-slate-500">Belum ada mahasiswa yang melamar.</p>}
-                <p className="mt-3 text-xs text-slate-500">Keputusan persetujuan lamaran dikelola melalui modul Approval tim.</p>
+                <Link to={`/teams/${selected.id}`} className="mt-4 inline-flex text-sm font-bold text-blue-800 hover:underline">
+                  Kelola tim &amp; lamaran →
+                </Link>
               </section>
             ) : (
               <form onSubmit={submitApplication} className="mt-7 border-t border-slate-200 pt-5">
                 {selected.myApplication ? (
                   <p className="rounded-xl bg-amber-50 p-4 text-sm font-semibold text-amber-900">
-                    Kamu sudah melamar. Status saat ini: {selected.myApplication.status}.
+                    Kamu sudah melamar. Status saat ini: {applicationStatusLabels[selected.myApplication.status] || selected.myApplication.status}.
                   </p>
                 ) : selected.status === 'OPEN' ? (
                   <>

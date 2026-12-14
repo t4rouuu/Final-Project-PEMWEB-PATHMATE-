@@ -77,3 +77,17 @@ export const opportunityApi = {
     }),
   myApplications: (token) => request('/applications/me', { token }),
 }
+
+export const teamApi = {
+  list: (token) => request('/teams', { token }),
+  get: (token, opportunityId) => request(`/teams/${encodeURIComponent(opportunityId)}`, { token }),
+}
+
+export const applicationApi = {
+  updateStatus: (token, applicationId, status) =>
+    request(`/applications/${encodeURIComponent(applicationId)}/status`, {
+      token,
+      method: 'PATCH',
+      body: JSON.stringify({ status }),
+    }),
+}
