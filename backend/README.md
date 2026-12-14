@@ -65,6 +65,119 @@ Semua endpoint berada di bawah `/api`. Endpoint profil, skill, kesempatan, dan l
 | `POST` | `/api/opportunities/:id/applications` | Mengirim lamaran |
 | `GET` | `/api/applications/me` | Melihat lamaran pengguna saat ini |
 
+## ERD
+
+```mermaid
+erDiagram
+  USER {
+    uuid id PK
+    string fullName
+    string email UK
+    string passwordHash
+    string nrp UK
+    string department
+    int semester
+    string bio
+    string portfolioUrl
+    datetime createdAt
+    datetime updatedAt
+  }
+
+  SKILL {
+    uuid id PK
+    string name UK
+  }
+
+  USER_SKILL {
+    uuid userId PK, FK
+    uuid skillId PK, FK
+    enum level
+    datetime createdAt
+  }
+
+  OPPORTUNITY {
+    uuid id PK
+    uuid ownerId FK
+    string title
+    string description
+    string category
+    string[] requiredSkills
+    string location
+    datetime deadline
+    int maxMembers
+    enum status
+    datetime createdAt
+    datetime updatedAt
+  }
+
+  APPLICATION {
+    uuid id PK
+    uuid opportunityId FK
+    uuid applicantId FK
+    string message
+    enum status
+    datetime createdAt
+    datetime updatedAt
+  }
+
+  TEAM_MEMBER {
+    uuid id PK
+    uuid opportunityId FK
+    uuid userId FK
+    datetime joinedAt
+  }
+
+  ACTIVITY_LOG {
+    uuid id PK
+    uuid userId FK
+    uuid opportunityId FK
+    uuid applicationId FK
+    enum action
+    string description
+    datetime createdAt
+  }
+
+  GOAL {
+    uuid id PK
+    uuid userId FK
+    uuid opportunityId FK
+    string title
+    string description
+    datetime deadline
+    datetime createdAt
+    datetime updatedAt
+  }
+
+  TASK {
+    uuid id PK
+    uuid goalId FK
+    string title
+    string description
+    datetime deadline
+    enum status
+    datetime createdAt
+    datetime updatedAt
+  }
+
+  USER ||--o{ USER_SKILL : has
+  SKILL ||--o{ USER_SKILL : assigned_to
+  USER ||--o{ OPPORTUNITY : owns
+  OPPORTUNITY ||--o{ APPLICATION : receives
+  USER ||--o{ APPLICATION : submits
+  OPPORTUNITY ||--o{ TEAM_MEMBER : contains
+  USER ||--o{ TEAM_MEMBER : joins
+  USER ||--o{ ACTIVITY_LOG : performs
+  OPPORTUNITY ||--o{ ACTIVITY_LOG : records
+  APPLICATION o|--o{ ACTIVITY_LOG : referenced_by
+  USER ||--o{ GOAL : creates
+  OPPORTUNITY o|--o{ GOAL : related_to
+  GOAL ||--o{ TASK : contains
+```
+
+`UK` menandakan nilai unik; `PK, FK` pada `USER_SKILL` membentuk primary key gabungan. Selain itu, pasangan `opportunityId`–`applicantId` pada `APPLICATION` dan `opportunityId`–`userId` pada `TEAM_MEMBER` juga unik. Relasi `GOAL.opportunityId` dan `ACTIVITY_LOG.applicationId` bersifat opsional.
+
+Nilai `requiredSkills` disimpan sebagai array teks, bukan foreign key ke tabel `SKILL`. Kolom `APPLICATION.message` saat ini menyimpan teks nama atau tautan CV; aplikasi tidak mengunggah berkas CV.
+
 `User`, `Skill`, dan `UserSkill` adalah bagian schema Anggota 1. Modul Opportunity menambahkan model `Opportunity` dan `Application` ke schema yang sama. Status lamaran dibaca di modul ini; perubahan status persetujuan dan pembuatan anggota tim perlu dikoordinasikan dengan Anggota 3. Gabungkan schema serta migrasi dengan anggota lain sebelum menerapkannya ke database Neon bersama.
 
 Untuk sambungan frontend, atur `VITE_API_BASE_URL=http://localhost:3000/api` pada `frontend/.env`.
