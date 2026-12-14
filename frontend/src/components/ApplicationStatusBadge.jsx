@@ -14,7 +14,7 @@ const badgeClasses = {
 
 export default function ApplicationStatusBadge({ status }) {
   return (
-    <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold ${badgeClasses[status] || 'bg-slate-100 text-slate-700'}`}>
+    <span className={`inline-flex rounded-full px-2.5 py-0.5 font-label text-label-md font-bold ${badgeClasses[status] || 'bg-light-surface-container text-light-on-surface-variant'}`}>
       {applicationStatusLabels[status] || status}
     </span>
   )

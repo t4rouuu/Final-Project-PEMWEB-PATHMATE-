@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Alert from '../components/Alert.jsx'
-import TeamHeader from '../components/TeamHeader.jsx'
+import Navbar from '../components/Navbar.jsx'
 import { goalApi } from '../services/api.js'
 
-const inputClass =
-  'w-full rounded-sm border border-light-outline-variant bg-light-surface-container-low px-3 py-2 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-light-primary'
+const inputClass = 'form-input'
 
 // Tenggat disimpan sebagai akhir hari UTC, jadi ditampilkan dalam zona UTC agar tanggal tidak bergeser.
 export function formatDate(value) {
@@ -27,25 +26,25 @@ export function ProgressBar({ progress }) {
 
 export function FieldError({ errors, name }) {
   if (!errors?.[name]?.length) return null
-  return <p className="mt-1 text-xs font-semibold text-light-error">{errors[name][0]}</p>
+  return <p className="form-error">{errors[name][0]}</p>
 }
 
 export function Modal({ title, onClose, children }) {
   return (
     <div
-      className="fixed inset-0 z-30 flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4"
+      className="modal-backdrop"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose()
       }}
     >
-      <section role="dialog" aria-modal="true" aria-label={title} className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-md bg-white p-6 shadow-xl">
+      <section role="dialog" aria-modal="true" aria-label={title} className="modal-panel max-w-lg">
         <div className="flex items-start justify-between gap-3">
-          <h2 className="font-headline text-headline-md text-light-on-surface">{title}</h2>
-          <button type="button" onClick={onClose} className="rounded-full px-2 py-1 text-light-on-surface-variant hover:bg-light-surface-container-low" aria-label="Tutup">
-            ✕
+          <h2 className="section-title">{title}</h2>
+          <button type="button" onClick={onClose} className="modal-close" aria-label="Tutup">
+            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
           </button>
         </div>
-        <div className="mt-4">{children}</div>
+        <div className="mt-5">{children}</div>
       </section>
     </div>
   )
@@ -104,23 +103,23 @@ function GoalFormModal({ token, goal, options, onClose, onSaved, onLogout }) {
     <Modal title={goal ? 'Ubah goal' : 'Buat goal baru'} onClose={saving ? () => {} : onClose}>
       <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
         {error && <Alert>{error}</Alert>}
-        <label className="flex flex-col gap-1.5">
-          <span className="font-label text-label-md text-light-on-surface">Judul *</span>
+        <label className="form-label">
+          <span>Judul *</span>
           <input name="title" value={form.title} onChange={update} maxLength={160} className={inputClass} placeholder="Contoh: Juara lomba UI/UX" />
           <FieldError errors={errors} name="title" />
         </label>
-        <label className="flex flex-col gap-1.5">
-          <span className="font-label text-label-md text-light-on-surface">Deskripsi</span>
+        <label className="form-label">
+          <span>Deskripsi</span>
           <textarea name="description" value={form.description} onChange={update} maxLength={5000} rows={4} className={inputClass} />
           <FieldError errors={errors} name="description" />
         </label>
-        <label className="flex flex-col gap-1.5">
-          <span className="font-label text-label-md text-light-on-surface">Tenggat</span>
+        <label className="form-label">
+          <span>Tenggat</span>
           <input type="date" name="deadline" value={form.deadline} onChange={update} className={inputClass} />
           <FieldError errors={errors} name="deadline" />
         </label>
-        <label className="flex flex-col gap-1.5">
-          <span className="font-label text-label-md text-light-on-surface">Tautkan ke kesempatan</span>
+        <label className="form-label">
+          <span>Tautkan ke kesempatan</span>
           <select name="opportunityId" value={form.opportunityId} onChange={update} className={inputClass}>
             <option value="">Tidak ditautkan</option>
             {linkedMissing && <option value={goal.opportunity.id}>{goal.opportunity.title}</option>}
@@ -132,11 +131,11 @@ function GoalFormModal({ token, goal, options, onClose, onSaved, onLogout }) {
           </select>
           <FieldError errors={errors} name="opportunityId" />
         </label>
-        <div className="flex justify-end gap-2 pt-2">
-          <button type="button" onClick={onClose} disabled={saving} className="rounded-full border border-light-outline-variant px-4 py-2 text-sm font-semibold hover:bg-light-surface-container-low disabled:opacity-50">
+        <div className="form-actions">
+          <button type="button" onClick={onClose} disabled={saving} className="btn-secondary">
             Batal
           </button>
-          <button type="submit" disabled={saving} className="rounded-full bg-light-primary px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50">
+          <button type="submit" disabled={saving} className="btn-primary">
             {saving ? 'Menyimpan...' : 'Simpan'}
           </button>
         </div>
@@ -147,13 +146,13 @@ function GoalFormModal({ token, goal, options, onClose, onSaved, onLogout }) {
 
 function GoalCard({ goal, onEdit, onDelete, deleting }) {
   return (
-    <article className="flex flex-col gap-3 rounded-md border border-light-outline-variant bg-white p-5 shadow-sm">
+    <article className="card flex flex-col gap-3 p-5">
       <div className="flex items-start justify-between gap-3">
-        <h3 className="text-lg font-bold text-light-on-surface">{goal.title}</h3>
-        <span className="shrink-0 rounded-full bg-light-surface-container px-2.5 py-0.5 text-xs font-bold tabular-nums text-light-on-surface-variant">{goal.progress}%</span>
+        <h3 className="card-title">{goal.title}</h3>
+        <span className="chip shrink-0 tabular-nums">{goal.progress}%</span>
       </div>
-      {goal.description && <p className="line-clamp-3 whitespace-pre-line text-sm text-light-on-surface-variant">{goal.description}</p>}
-      <div className="flex flex-col gap-1 text-sm text-light-on-surface-variant">
+      {goal.description && <p className="line-clamp-3 whitespace-pre-line font-body text-body-md text-light-on-surface-variant">{goal.description}</p>}
+      <div className="flex flex-col gap-1 font-body text-body-md text-light-on-surface-variant">
         <span>Tenggat: {formatDate(goal.deadline)}</span>
         <span>
           Kesempatan: {goal.opportunity ? `${goal.opportunity.title}${goal.opportunity.status === 'CLOSED' ? ' (ditutup)' : ''}` : 'Tidak ditautkan'}
@@ -161,18 +160,18 @@ function GoalCard({ goal, onEdit, onDelete, deleting }) {
       </div>
       <div className="flex flex-col gap-1.5">
         <ProgressBar progress={goal.progress} />
-        <span className="text-xs tabular-nums text-light-on-surface-variant">
+        <span className="meta-text tabular-nums">
           {goal.completedTasks}/{goal.totalTasks} tugas selesai
         </span>
       </div>
       <div className="mt-auto flex flex-wrap items-center gap-3 border-t border-light-surface-container-high pt-3">
-        <Link to={`/goals/${goal.id}`} className="text-sm font-bold text-light-primary hover:underline">
+        <Link to={`/goals/${goal.id}`} className="btn-link">
           Lihat tugas →
         </Link>
-        <button type="button" onClick={() => onEdit(goal)} className="ml-auto text-sm font-semibold text-light-on-surface-variant hover:underline">
+        <button type="button" onClick={() => onEdit(goal)} className="btn-link ml-auto">
           Ubah
         </button>
-        <button type="button" onClick={() => onDelete(goal)} disabled={deleting} className="text-sm font-semibold text-light-error hover:underline disabled:opacity-50">
+        <button type="button" onClick={() => onDelete(goal)} disabled={deleting} className="btn-link-danger">
           {deleting ? 'Menghapus...' : 'Hapus'}
         </button>
       </div>
@@ -245,16 +244,16 @@ export default function GoalsPage({ token, onLogout }) {
   }
 
   return (
-    <div className="min-h-screen bg-light-surface-container-low font-body text-light-on-surface">
-      <TeamHeader onLogout={onLogout} active="goals" />
-      <main className="mx-auto flex max-w-7xl flex-col gap-8 px-5 py-8 sm:px-8">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="page-shell">
+      <Navbar onLogout={onLogout} />
+      <main className="page-container">
+        <div className="page-header">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-light-primary">Goal Planner</p>
-            <h1 className="mt-1 font-headline text-headline-lg">Goal saya</h1>
-            <p className="mt-1 text-sm text-light-on-surface-variant">Pecah targetmu menjadi tugas kecil dan pantau progresnya.</p>
+            <p className="page-eyebrow">Goal Planner</p>
+            <h1 className="page-title">Goal saya</h1>
+            <p className="page-description">Pecah targetmu menjadi tugas kecil dan pantau progresnya.</p>
           </div>
-          <button type="button" onClick={() => { setNotice(''); setEditing({}) }} className="rounded-full bg-light-primary px-4 py-2 text-sm font-semibold text-white hover:opacity-90">
+          <button type="button" onClick={() => { setNotice(''); setEditing({}) }} className="btn-primary">
             + Buat goal
           </button>
         </div>
@@ -263,7 +262,7 @@ export default function GoalsPage({ token, onLogout }) {
         {error && <Alert>{error}</Alert>}
 
         {loading ? (
-          <p className="py-12 text-center text-sm text-light-on-surface-variant">Memuat goal...</p>
+          <p className="loading-text">Memuat goal...</p>
         ) : goals.length ? (
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {goals.map((goal) => (
@@ -272,7 +271,7 @@ export default function GoalsPage({ token, onLogout }) {
           </div>
         ) : (
           !error && (
-            <p className="rounded-md border border-dashed border-light-outline-variant bg-white px-5 py-8 text-center text-sm text-light-on-surface-variant">
+            <p className="empty-state">
               Belum ada goal. Buat goal pertamamu untuk mulai merencanakan.
             </p>
           )

@@ -39,3 +39,109 @@ textarea {
   font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 20;
 }
 
+
+/*
+ * Gaya bersama PATHMATE.
+ * Kelas-kelas di bawah ini dipakai di semua halaman supaya tampilan konsisten.
+ * Isinya hanya kumpulan utility Tailwind (lihat @apply), jadi mudah dibaca dan diubah.
+ */
+@layer components {
+  /* Kerangka halaman */
+  .page-shell {
+    @apply min-h-screen bg-light-surface-container-low font-body text-light-on-surface;
+  }
+  .page-container {
+    @apply mx-auto flex w-full max-w-7xl flex-col gap-6 px-5 py-8 sm:px-8;
+  }
+  .page-header {
+    @apply flex flex-wrap items-end justify-between gap-4;
+  }
+  .page-eyebrow {
+    @apply font-label text-label-md font-bold uppercase tracking-[0.18em] text-light-primary;
+  }
+  .page-title {
+    @apply mt-1 font-headline text-headline-lg text-light-on-surface;
+  }
+  .page-description {
+    @apply mt-1 max-w-2xl font-body text-body-md text-light-on-surface-variant;
+  }
+
+  /* Judul dan teks pendukung */
+  .section-title {
+    @apply font-headline text-headline-md text-light-on-surface;
+  }
+  .card-title {
+    @apply font-body text-title-lg font-semibold text-light-on-surface;
+  }
+  .meta-text {
+    @apply font-body text-body-sm text-light-on-surface-variant;
+  }
+  .back-link {
+    @apply self-start font-label text-label-lg font-semibold text-light-primary hover:underline;
+  }
+
+  /* Kartu */
+  .card {
+    @apply rounded-md border border-light-outline-variant bg-white shadow-sm;
+  }
+  .card-header {
+    @apply flex items-center justify-between gap-3 border-b border-light-surface-container-high bg-light-surface-container-low px-6 py-4;
+  }
+  .empty-state {
+    @apply rounded-md border border-dashed border-light-outline-variant bg-white px-6 py-10 text-center font-body text-body-md text-light-on-surface-variant;
+  }
+  .loading-text {
+    @apply py-12 text-center font-body text-body-md text-light-on-surface-variant;
+  }
+  .chip {
+    @apply inline-flex items-center rounded-full bg-light-surface-container px-2.5 py-0.5 font-label text-label-md font-semibold text-light-on-surface-variant;
+  }
+
+  /* Tombol: primary (utama), secondary (outline), danger (hapus/tolak), link */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 font-label text-label-lg font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-light-primary text-white hover:bg-light-primary-container;
+  }
+  .btn-secondary {
+    @apply btn border border-light-outline-variant bg-white text-light-on-surface hover:bg-light-surface-container-low;
+  }
+  .btn-danger {
+    @apply btn border border-light-error-container bg-white text-light-error hover:bg-light-error-container;
+  }
+  .btn-sm {
+    @apply px-3.5 py-1.5 text-label-md;
+  }
+  .btn-link {
+    @apply font-label text-label-lg font-semibold text-light-primary hover:underline disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-link-danger {
+    @apply font-label text-label-lg font-semibold text-light-error hover:underline disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  /* Formulir */
+  .form-label {
+    @apply flex flex-col gap-1.5 font-label text-label-lg font-medium text-light-on-surface;
+  }
+  .form-input {
+    @apply w-full rounded-sm border border-light-outline-variant bg-light-surface-container-low px-3.5 py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant/60 focus:border-light-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-light-secondary-container;
+  }
+  .form-error {
+    @apply font-body text-body-sm font-semibold text-light-error;
+  }
+  .form-actions {
+    @apply flex flex-wrap justify-end gap-2 border-t border-light-surface-container-high pt-4;
+  }
+
+  /* Modal: z-30 sehingga selalu berada di atas Navbar (z-20) */
+  .modal-backdrop {
+    @apply fixed inset-0 z-30 flex items-center justify-center overflow-y-auto bg-ink/50 p-4;
+  }
+  .modal-panel {
+    @apply my-auto max-h-[92vh] w-full overflow-y-auto rounded-md bg-white p-6 shadow-xl sm:p-8;
+  }
+  .modal-close {
+    @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-light-on-surface-variant transition-colors duration-150 hover:bg-light-surface-container-low disabled:opacity-50;
+  }
+}

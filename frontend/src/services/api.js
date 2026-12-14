@@ -111,3 +111,13 @@ export const goalApi = {
   removeTask: (token, goalId, taskId) =>
     request(`/goals/${encodeURIComponent(goalId)}/tasks/${encodeURIComponent(taskId)}`, { token, method: 'DELETE' }),
 }
+
+export const dashboardApi = {
+  get: (token, filters = {}) => {
+    const params = new URLSearchParams()
+    if (filters.category) params.set('category', filters.category)
+    if (filters.status) params.set('status', filters.status)
+    const query = params.toString()
+    return request(`/dashboard${query ? `?${query}` : ''}`, { token })
+  },
+}

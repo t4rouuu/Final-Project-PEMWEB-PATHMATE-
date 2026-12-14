@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Alert from '../components/Alert.jsx'
+import Navbar from '../components/Navbar.jsx'
 import ApplicationStatusBadge, { applicationStatusLabels } from '../components/ApplicationStatusBadge.jsx'
 import { opportunityApi } from '../services/api.js'
 
-const inputClass =
-  'w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-100'
-const buttonClass =
-  'inline-flex items-center justify-center rounded-full bg-blue-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60'
+const inputClass = 'form-input'
+const buttonClass = 'btn-primary'
 const emptyForm = {
   title: '',
   description: '',
@@ -68,7 +67,7 @@ function OpportunityForm({ initial, onClose, onSave }) {
   function field(name, label, options = {}) {
     const Component = options.multiline ? 'textarea' : 'input'
     return (
-      <label className="flex flex-col gap-1.5 text-sm font-medium text-slate-700" htmlFor={name}>
+      <label className="form-label" htmlFor={name}>
         {label}
         <Component
           id={name}
@@ -83,27 +82,27 @@ function OpportunityForm({ initial, onClose, onSave }) {
           value={form[name]}
           onChange={(event) => setForm((current) => ({ ...current, [name]: event.target.value }))}
         />
-        {fieldErrors[name] && <span className="text-xs text-red-700">{fieldErrors[name].join(' ')}</span>}
+        {fieldErrors[name] && <span className="form-error">{fieldErrors[name].join(' ')}</span>}
       </label>
     )
   }
 
   return (
-    <div className="fixed inset-0 z-30 flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4">
+    <div className="modal-backdrop">
       <form
         onSubmit={submit}
-        className="my-auto flex max-h-[92vh] w-full max-w-2xl flex-col gap-5 overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl sm:p-8"
+        className="modal-panel flex max-w-2xl flex-col gap-5"
         aria-label={initial ? 'Ubah kesempatan' : 'Buat kesempatan'}
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-800">Opportunity</p>
-            <h2 className="mt-1 text-2xl font-bold text-slate-900">
+            <p className="page-eyebrow">Opportunity</p>
+            <h2 className="section-title mt-1">
               {initial ? 'Ubah kesempatan' : 'Buat kesempatan'}
             </h2>
           </div>
-          <button type="button" onClick={onClose} className="rounded-full px-3 py-1 text-slate-500 hover:bg-slate-100" aria-label="Tutup">
-            ✕
+          <button type="button" onClick={onClose} className="modal-close" aria-label="Tutup">
+            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
           </button>
         </div>
         {error && <Alert>{error}</Alert>}
@@ -118,7 +117,7 @@ function OpportunityForm({ initial, onClose, onSave }) {
           {field('deadline', 'Tenggat (opsional)', { type: 'date' })}
           {field('maxMembers', 'Maksimal anggota (opsional)', { type: 'number', min: 1, max: 100 })}
         </div>
-        <label className="flex flex-col gap-1.5 text-sm font-medium text-slate-700" htmlFor="status">
+        <label className="form-label" htmlFor="status">
           Status
           <select
             id="status"
@@ -130,8 +129,8 @@ function OpportunityForm({ initial, onClose, onSave }) {
             <option value="CLOSED">Ditutup</option>
           </select>
         </label>
-        <div className="flex justify-end gap-3 border-t border-slate-100 pt-4">
-          <button type="button" onClick={onClose} className="rounded-full px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100">
+        <div className="form-actions">
+          <button type="button" onClick={onClose} className="btn-secondary">
             Batal
           </button>
           <button className={buttonClass} type="submit" disabled={saving}>
@@ -253,46 +252,24 @@ export default function OpportunitiesPage({ token, onLogout }) {
   const categories = [...new Set(opportunities.map((item) => item.category))].sort()
 
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4 sm:px-8">
-          <Link to="/opportunities" className="text-xl font-black tracking-tight text-blue-950">
-            PATHMATE<span className="text-blue-600">.</span>
-          </Link>
-          <nav className="flex items-center gap-2 sm:gap-4">
-            <Link to="/teams" className="rounded-full px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100">
-              Tim
-            </Link>
-            <Link to="/goals" className="rounded-full px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100">
-              Goal Planner
-            </Link>
-            <Link to="/profile" className="rounded-full px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100">
-              Profil
-            </Link>
-            <button type="button" onClick={onLogout} className="rounded-full border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
-              Keluar
-            </button>
-          </nav>
-        </div>
-      </header>
+    <div className="page-shell">
+      <Navbar onLogout={onLogout} />
 
-      <div className="mx-auto max-w-7xl px-5 py-8 sm:px-8 sm:py-12">
-        <section className="mb-8 rounded-3xl bg-gradient-to-br from-blue-950 via-blue-900 to-blue-700 px-6 py-9 text-white sm:px-10 sm:py-12">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-200">Temukan rekan bertumbuh</p>
-          <div className="mt-3 flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <div className="max-w-2xl">
-              <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Kesempatan untuk ide berikutnya.</h1>
-              <p className="mt-3 max-w-xl text-sm leading-6 text-blue-100 sm:text-base">
-                Jelajahi proyek dan kompetisi kampus, temukan skill yang dibutuhkan, lalu bergabung dengan tim yang tepat.
-              </p>
-            </div>
-            <button type="button" onClick={() => setFormOpportunity(null)} className="inline-flex shrink-0 items-center justify-center rounded-full bg-white px-5 py-3 text-sm font-bold text-blue-950 hover:bg-blue-50">
-              + Buat kesempatan
-            </button>
+      <main className="page-container">
+        <div className="page-header">
+          <div>
+            <p className="page-eyebrow">Opportunities</p>
+            <h1 className="page-title">Kesempatan untuk ide berikutnya.</h1>
+            <p className="page-description">
+              Jelajahi proyek dan kompetisi kampus, temukan skill yang dibutuhkan, lalu bergabung dengan tim yang tepat.
+            </p>
           </div>
-        </section>
+          <button type="button" onClick={() => setFormOpportunity(null)} className="btn-primary">
+            + Buat kesempatan
+          </button>
+        </div>
 
-        <div className="mb-6 flex flex-wrap gap-2 border-b border-slate-200">
+        <div className="flex flex-wrap gap-2 border-b border-light-outline-variant">
           {[
             ['discover', 'Jelajahi'],
             ['mine', 'Kesempatan saya'],
@@ -306,8 +283,8 @@ export default function OpportunitiesPage({ token, onLogout }) {
                 setNotice('')
                 setError('')
               }}
-              className={`border-b-2 px-4 py-3 text-sm font-semibold ${
-                tab === value ? 'border-blue-800 text-blue-900' : 'border-transparent text-slate-500 hover:text-slate-800'
+              className={`-mb-px border-b-2 px-4 py-3 font-label text-label-lg font-semibold transition-colors duration-150 ${
+                tab === value ? 'border-light-primary text-light-primary' : 'border-transparent text-light-on-surface-variant hover:text-light-on-surface'
               }`}
               aria-current={tab === value ? 'page' : undefined}
             >
@@ -317,7 +294,7 @@ export default function OpportunitiesPage({ token, onLogout }) {
         </div>
 
         {tab === 'discover' && (
-          <form onSubmit={submitFilters} className="mb-6 grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-[1fr_180px_180px_auto]">
+          <form onSubmit={submitFilters} className="card grid gap-3 p-4 sm:grid-cols-[1fr_180px_180px_auto]">
             <label className="sr-only" htmlFor="opportunity-search">Cari kesempatan</label>
             <input id="opportunity-search" className={inputClass} placeholder="Cari judul, deskripsi, atau kategori..." value={search} onChange={(event) => setSearch(event.target.value)} />
             <label className="sr-only" htmlFor="opportunity-category">Kategori</label>
@@ -331,27 +308,27 @@ export default function OpportunitiesPage({ token, onLogout }) {
           </form>
         )}
 
-        {error && <div className="mb-5"><Alert>{error}</Alert></div>}
-        {notice && <div className="mb-5"><Alert success>{notice}</Alert></div>}
+        {error && <Alert>{error}</Alert>}
+        {notice && <Alert success>{notice}</Alert>}
 
         {loading ? (
-          <p className="py-12 text-center text-sm text-slate-500">Memuat data...</p>
+          <p className="loading-text">Memuat data...</p>
         ) : tab === 'applications' ? (
           applications.length ? (
             <div className="grid gap-4 md:grid-cols-2">
               {applications.map((application) => (
-                <article key={application.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <article key={application.id} className="card p-5">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className="text-xs font-bold uppercase tracking-wide text-blue-700">{application.opportunity.category}</p>
-                      <h2 className="mt-1 text-lg font-bold">{application.opportunity.title}</h2>
+                      <p className="font-label text-label-md font-bold uppercase tracking-wide text-light-primary">{application.opportunity.category}</p>
+                      <h2 className="card-title mt-1">{application.opportunity.title}</h2>
                     </div>
                     <ApplicationStatusBadge status={application.status} />
                   </div>
-                  <p className="mt-3 text-sm text-slate-600">Pemilik: {application.opportunity.owner.fullName}</p>
-                  <p className="mt-1 text-xs text-slate-500">Dikirim {formatDate(application.createdAt)}</p>
-                  {application.message && <p className="mt-3 text-sm leading-6 text-slate-700">{application.message}</p>}
-                  <button type="button" onClick={() => openDetails(application.opportunity.id)} className="mt-4 text-sm font-semibold text-blue-800 hover:underline">
+                  <p className="mt-3 font-body text-body-md text-light-on-surface-variant">Pemilik: {application.opportunity.owner.fullName}</p>
+                  <p className="meta-text mt-1">Dikirim {formatDate(application.createdAt)}</p>
+                  {application.message && <p className="mt-3 font-body text-body-md leading-6 text-light-on-surface">{application.message}</p>}
+                  <button type="button" onClick={() => openDetails(application.opportunity.id)} className="btn-link mt-4">
                     Lihat kesempatan →
                   </button>
                 </article>
@@ -359,27 +336,27 @@ export default function OpportunitiesPage({ token, onLogout }) {
             </div>
           ) : <EmptyState title="Belum ada lamaran" text="Lamaran yang kamu kirim akan tampil di sini." />
         ) : opportunities.length ? (
-          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {opportunities.map((opportunity) => (
-              <article key={opportunity.id} className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+              <article key={opportunity.id} className="card flex flex-col p-5 transition-shadow duration-150 hover:shadow-md">
                 <div className="flex items-start justify-between gap-3">
-                  <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-800">{opportunity.category}</span>
+                  <span className="rounded-full bg-light-secondary-container px-3 py-1 font-label text-label-md font-bold text-light-on-secondary-container">{opportunity.category}</span>
                   {tab === 'mine' && (
-                    <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${opportunity.status === 'OPEN' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}`}>
+                    <span className={`rounded-full px-2.5 py-1 font-label text-label-md font-bold ${opportunity.status === 'OPEN' ? 'bg-success-container text-on-success-container' : 'bg-light-surface-container text-light-on-surface-variant'}`}>
                       {opportunity.status === 'OPEN' ? 'Dibuka' : 'Ditutup'}
                     </span>
                   )}
                 </div>
-                <h2 className="mt-4 text-xl font-bold tracking-tight">{opportunity.title}</h2>
-                <p className="mt-2 line-clamp-3 text-sm leading-6 text-slate-600">{opportunity.description}</p>
+                <h2 className="card-title mt-4">{opportunity.title}</h2>
+                <p className="mt-2 line-clamp-3 font-body text-body-md leading-6 text-light-on-surface-variant">{opportunity.description}</p>
                 <div className="mt-4 flex flex-wrap gap-2">
                   {opportunity.requiredSkills.slice(0, 4).map((skill) => (
-                    <span key={skill} className="rounded-full bg-slate-100 px-2.5 py-1 text-xs text-slate-700">{skill}</span>
+                    <span key={skill} className="chip">{skill}</span>
                   ))}
                 </div>
-                <div className="mt-auto flex items-center justify-between gap-3 border-t border-slate-100 pt-5 mt-5 text-xs text-slate-500">
-                  <span>{tab === 'mine' ? `${opportunity._count.applications} lamaran` : opportunity.owner.fullName}</span>
-                  <button type="button" onClick={() => openDetails(opportunity.id)} className="font-bold text-blue-800 hover:underline">
+                <div className="mt-auto flex items-center justify-between gap-3 border-t border-light-surface-container-high pt-5 mt-5">
+                  <span className="meta-text">{tab === 'mine' ? `${opportunity._count.applications} lamaran` : opportunity.owner.fullName}</span>
+                  <button type="button" onClick={() => openDetails(opportunity.id)} className="btn-link">
                     Detail →
                   </button>
                 </div>
@@ -393,7 +370,7 @@ export default function OpportunitiesPage({ token, onLogout }) {
             action={tab === 'mine' ? <button className={buttonClass} onClick={() => setFormOpportunity(null)}>Buat kesempatan</button> : null}
           />
         )}
-      </div>
+      </main>
 
       {formOpportunity !== undefined && (
         <OpportunityForm
@@ -403,87 +380,89 @@ export default function OpportunitiesPage({ token, onLogout }) {
         />
       )}
 
-      {detailLoading && <div className="fixed inset-0 z-20 flex items-center justify-center bg-slate-950/40 p-4"><p className="rounded-xl bg-white px-6 py-4 font-semibold">Memuat detail...</p></div>}
+      {detailLoading && <div className="modal-backdrop"><p className="card px-6 py-4 font-body text-body-md font-semibold">Memuat detail...</p></div>}
 
       {selected && !detailLoading && (
-        <div className="fixed inset-0 z-20 flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelected(null) }}>
-          <section className="my-auto max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl sm:p-8" role="dialog" aria-modal="true" aria-labelledby="opportunity-detail-title">
+        <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelected(null) }}>
+          <section className="modal-panel max-w-3xl" role="dialog" aria-modal="true" aria-labelledby="opportunity-detail-title">
             {detailError && <div className="mb-4"><Alert>{detailError}</Alert></div>}
             <div className="flex items-start justify-between gap-4">
               <div>
-                <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-800">{selected.category}</span>
-                <h2 id="opportunity-detail-title" className="mt-3 text-2xl font-bold">{selected.title}</h2>
+                <span className="rounded-full bg-light-secondary-container px-3 py-1 font-label text-label-md font-bold text-light-on-secondary-container">{selected.category}</span>
+                <h2 id="opportunity-detail-title" className="section-title mt-3">{selected.title}</h2>
               </div>
-              <button type="button" onClick={() => setSelected(null)} className="rounded-full px-3 py-1 text-slate-500 hover:bg-slate-100" aria-label="Tutup detail">✕</button>
+              <button type="button" onClick={() => setSelected(null)} className="modal-close" aria-label="Tutup detail">
+                <span className="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+              </button>
             </div>
-            <p className="mt-2 text-sm text-slate-500">Oleh {selected.owner.fullName}{selected.owner.department ? ` · ${selected.owner.department}` : ''}</p>
-            <div className="mt-5 grid gap-3 rounded-xl bg-slate-50 p-4 text-sm sm:grid-cols-3">
-              <p><span className="block text-xs text-slate-500">Lokasi</span><strong>{selected.location || 'Fleksibel'}</strong></p>
-              <p><span className="block text-xs text-slate-500">Tenggat</span><strong>{formatDate(selected.deadline)}</strong></p>
-              <p><span className="block text-xs text-slate-500">Kapasitas</span><strong>{selected.maxMembers || 'Tidak dibatasi'}</strong></p>
+            <p className="meta-text mt-2">Oleh {selected.owner.fullName}{selected.owner.department ? ` · ${selected.owner.department}` : ''}</p>
+            <div className="mt-5 grid gap-3 rounded-md bg-light-surface-container-low p-4 font-body text-body-md sm:grid-cols-3">
+              <p><span className="meta-text block">Lokasi</span><strong>{selected.location || 'Fleksibel'}</strong></p>
+              <p><span className="meta-text block">Tenggat</span><strong>{formatDate(selected.deadline)}</strong></p>
+              <p><span className="meta-text block">Kapasitas</span><strong>{selected.maxMembers || 'Tidak dibatasi'}</strong></p>
             </div>
-            <h3 className="mt-6 font-bold">Tentang kesempatan</h3>
-            <p className="mt-2 whitespace-pre-wrap text-sm leading-7 text-slate-700">{selected.description}</p>
-            <h3 className="mt-6 font-bold">Skill yang dibutuhkan</h3>
+            <h3 className="mt-6 font-body text-body-md font-semibold">Tentang kesempatan</h3>
+            <p className="mt-2 whitespace-pre-wrap font-body text-body-md leading-7 text-light-on-surface">{selected.description}</p>
+            <h3 className="mt-6 font-body text-body-md font-semibold">Skill yang dibutuhkan</h3>
             <div className="mt-2 flex flex-wrap gap-2">
-              {selected.requiredSkills.length ? selected.requiredSkills.map((skill) => <span key={skill} className="rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-700">{skill}</span>) : <span className="text-sm text-slate-500">Belum ada skill khusus.</span>}
+              {selected.requiredSkills.length ? selected.requiredSkills.map((skill) => <span key={skill} className="chip">{skill}</span>) : <span className="font-body text-body-md text-light-on-surface-variant">Belum ada skill khusus.</span>}
             </div>
 
             {selected.isOwner ? (
-              <section className="mt-7 border-t border-slate-200 pt-5">
+              <section className="mt-7 border-t border-light-surface-container-high pt-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h3 className="font-bold">Lamaran masuk ({ownerApplications.length})</h3>
+                  <h3 className="font-body text-body-md font-semibold">Lamaran masuk ({ownerApplications.length})</h3>
                   <div className="flex gap-2">
-                    <button type="button" onClick={() => { setFormOpportunity(selected); setSelected(null) }} className="rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold hover:bg-slate-50">Ubah</button>
-                    <button type="button" onClick={() => removeOpportunity(selected)} className="rounded-full border border-red-200 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50">Hapus</button>
+                    <button type="button" onClick={() => { setFormOpportunity(selected); setSelected(null) }} className="btn-secondary">Ubah</button>
+                    <button type="button" onClick={() => removeOpportunity(selected)} className="btn-danger">Hapus</button>
                   </div>
                 </div>
                 {ownerApplications.length ? (
-                  <div className="mt-3 divide-y divide-slate-100">
+                  <div className="mt-3 divide-y divide-light-surface-container-high">
                     {ownerApplications.map((application) => (
                       <article key={application.id} className="py-4">
                         <div className="flex flex-wrap justify-between gap-2">
-                          <strong>{application.applicant.fullName}</strong>
+                          <strong className="font-body text-body-md">{application.applicant.fullName}</strong>
                           <ApplicationStatusBadge status={application.status} />
                         </div>
-                        <p className="mt-1 text-xs text-slate-500">{application.applicant.department || 'Jurusan belum diisi'} · Semester {application.applicant.semester}</p>
-                        {application.message && <p className="mt-2 text-sm text-slate-700">{application.message}</p>}
+                        <p className="meta-text mt-1">{application.applicant.department || 'Jurusan belum diisi'} · Semester {application.applicant.semester}</p>
+                        {application.message && <p className="mt-2 font-body text-body-md text-light-on-surface">{application.message}</p>}
                       </article>
                     ))}
                   </div>
-                ) : <p className="mt-3 text-sm text-slate-500">Belum ada mahasiswa yang melamar.</p>}
-                <Link to={`/teams/${selected.id}`} className="mt-4 inline-flex text-sm font-bold text-blue-800 hover:underline">
+                ) : <p className="mt-3 font-body text-body-md text-light-on-surface-variant">Belum ada mahasiswa yang melamar.</p>}
+                <Link to={`/teams/${selected.id}`} className="btn-link mt-4 inline-flex">
                   Kelola tim &amp; lamaran →
                 </Link>
               </section>
             ) : (
-              <form onSubmit={submitApplication} className="mt-7 border-t border-slate-200 pt-5">
+              <form onSubmit={submitApplication} className="mt-7 border-t border-light-surface-container-high pt-5">
                 {selected.myApplication ? (
-                  <p className="rounded-xl bg-amber-50 p-4 text-sm font-semibold text-amber-900">
+                  <p className="rounded-sm bg-amber-50 p-4 font-body text-body-md font-semibold text-amber-900">
                     Kamu sudah melamar. Status saat ini: {applicationStatusLabels[selected.myApplication.status] || selected.myApplication.status}.
                   </p>
                 ) : selected.status === 'OPEN' ? (
                   <>
-                    <label className="flex flex-col gap-1.5 text-sm font-semibold" htmlFor="application-message">Pesan untuk pemilik (opsional)</label>
+                    <label className="form-label" htmlFor="application-message">Pesan untuk pemilik (opsional)</label>
                     <textarea id="application-message" className={`${inputClass} mt-2`} rows="3" maxLength="1000" value={applicationMessage} onChange={(event) => setApplicationMessage(event.target.value)} placeholder="Ceritakan singkat kenapa kamu tertarik..." />
                     <button type="submit" className={`${buttonClass} mt-4`}>Kirim lamaran</button>
                   </>
-                ) : <p className="rounded-xl bg-slate-100 p-4 text-sm text-slate-600">Kesempatan ini sudah ditutup.</p>}
+                ) : <p className="rounded-sm bg-light-surface-container p-4 font-body text-body-md text-light-on-surface-variant">Kesempatan ini sudah ditutup.</p>}
               </form>
             )}
           </section>
         </div>
       )}
-    </main>
+    </div>
   )
 }
 
 function EmptyState({ title, text, action }) {
   return (
-    <div className="flex flex-col items-center rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+    <div className="empty-state flex flex-col items-center py-14">
       <span className="text-3xl" aria-hidden="true">⌕</span>
-      <h2 className="mt-3 text-lg font-bold">{title}</h2>
-      <p className="mt-1 max-w-md text-sm text-slate-500">{text}</p>
+      <h2 className="card-title mt-3">{title}</h2>
+      <p className="mt-1 max-w-md">{text}</p>
       {action && <div className="mt-5">{action}</div>}
     </div>
   )

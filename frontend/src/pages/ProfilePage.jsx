@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import Alert from '../components/Alert.jsx'
+import Navbar from '../components/Navbar.jsx'
 import { profileApi } from '../services/api.js'
 
 const initialProfile = {
@@ -13,8 +14,7 @@ const initialProfile = {
   portfolioUrl: '',
 }
 
-const fieldClass =
-  'w-full rounded-sm border border-light-outline-variant bg-light-surface-container-low px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary focus:outline-none focus:ring-1 focus:ring-light-primary'
+const fieldClass = 'form-input'
 const levels = ['BEGINNER', 'INTERMEDIATE', 'ADVANCED']
 
 function unwrapArray(result) {
@@ -185,7 +185,7 @@ export default function ProfilePage({ token, onLogout }) {
   const userSkills = skills || []
 
   return (
-    <div className="profile-page relative flex min-h-screen flex-col overflow-hidden bg-light-surface text-light-on-surface">
+    <div className="profile-page relative flex min-h-screen flex-col overflow-clip bg-light-surface text-light-on-surface">
       <svg
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-[980px] w-full text-light-surface-wave"
@@ -203,55 +203,9 @@ export default function ProfilePage({ token, onLogout }) {
         <circle cx="110" cy="860" r="180" fill="currentColor" opacity=".45" />
       </svg>
 
-      <header className="relative z-10 border-b border-light-outline-variant bg-white">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-6">
-          <div className="flex items-center gap-8">
-            <Link to="/profile" className="flex items-center gap-2.5 rounded-full">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-light-primary text-white">
-                <span className="material-symbols-outlined text-lg" aria-hidden="true">
-                  route
-                </span>
-              </span>
-              <span className="font-headline text-title-lg tracking-tight">PATHMATE</span>
-            </Link>
-            <nav aria-label="Primary navigation" className="hidden items-center gap-1 md:flex">
-              <span className="rounded-full bg-light-primary px-3.5 py-2 font-label text-label-lg text-white">
-                Profile &amp; Skills
-              </span>
-              <Link
-                to="/opportunities"
-                className="rounded-full px-3.5 py-2 font-label text-label-lg text-light-on-surface-variant transition-colors hover:bg-light-surface-container-low"
-              >
-                Opportunities
-              </Link>
-              <Link
-                to="/teams"
-                className="rounded-full px-3.5 py-2 font-label text-label-lg text-light-on-surface-variant transition-colors hover:bg-light-surface-container-low"
-              >
-                Teams
-              </Link>
-              <Link
-                to="/goals"
-                className="rounded-full px-3.5 py-2 font-label text-label-lg text-light-on-surface-variant transition-colors hover:bg-light-surface-container-low"
-              >
-                Goal Planner
-              </Link>
-            </nav>
-          </div>
-          <div className="flex items-center gap-3">
-            <span className="hidden font-label text-label-md sm:inline">{userName}</span>
-            <button
-              type="button"
-              onClick={logout}
-              className="rounded-full border border-light-outline-variant px-4 py-2 font-label text-label-md transition-colors hover:bg-light-surface-container-low"
-            >
-              Sign out
-            </button>
-          </div>
-        </div>
-      </header>
+      <Navbar onLogout={logout} />
 
-      <main className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-6 py-8">
+      <main className="page-container relative z-10 flex-1">
         <section className="relative flex flex-col justify-between gap-6 overflow-hidden rounded-xl bg-light-primary-container p-8 text-white shadow-md md:flex-row md:items-center">
           <svg
             aria-hidden="true"
@@ -297,7 +251,7 @@ export default function ProfilePage({ token, onLogout }) {
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
           <section
             aria-label="Edit Student Profile"
-            className="overflow-hidden rounded-md border border-light-outline-variant bg-white shadow-sm lg:col-span-7"
+            className="card overflow-hidden lg:col-span-7"
           >
             <SectionHeader title="Profile Details" icon="badge" />
             <form className="flex flex-col gap-4 p-6" onSubmit={saveProfile}>
@@ -326,8 +280,8 @@ export default function ProfilePage({ token, onLogout }) {
                   onChange={updateProfile}
                   error={profileErrors.department}
                 />
-                <label className="flex flex-col gap-1.5">
-                  <span className="font-label text-label-md">Current Semester</span>
+                <label className="form-label">
+                  <span>Current Semester</span>
                   <select
                     className={fieldClass}
                     name="semester"
@@ -342,8 +296,8 @@ export default function ProfilePage({ token, onLogout }) {
                   </select>
                 </label>
               </div>
-              <label className="flex flex-col gap-1.5">
-                <span className="font-label text-label-md">Short Bio</span>
+              <label className="form-label">
+                <span>Short Bio</span>
                 <textarea
                   className={fieldClass}
                   name="bio"
@@ -366,7 +320,7 @@ export default function ProfilePage({ token, onLogout }) {
                 <button
                   type="submit"
                   disabled={savingProfile}
-                  className="rounded-full bg-ink px-6 py-2.5 font-label text-label-lg text-white transition-colors hover:bg-light-primary disabled:cursor-not-allowed disabled:opacity-60"
+                  className="btn-primary"
                 >
                   {savingProfile ? 'Saving…' : 'Save Profile Changes'}
                 </button>
@@ -377,7 +331,7 @@ export default function ProfilePage({ token, onLogout }) {
           <aside className="lg:col-span-5">
             <section
               aria-label="Manage Skills"
-              className="overflow-hidden rounded-md border border-light-outline-variant bg-white shadow-sm"
+              className="card overflow-hidden"
             >
               <SectionHeader title="My Skills (UserSkill)" icon="construction">
                 <span className="rounded-full bg-light-secondary-container px-2.5 py-0.5 font-mono text-mono-md text-light-on-secondary-container">
@@ -419,7 +373,7 @@ export default function ProfilePage({ token, onLogout }) {
                 </div>
 
                 <form className="flex flex-col gap-3 border-t border-light-surface-container-high pt-4" onSubmit={addSkill}>
-                  <span className="font-label text-label-md">Add Skill from Catalog</span>
+                  <span className="font-label text-label-lg font-medium">Add Skill from Catalog</span>
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <select
                       aria-label="Select skill"
@@ -451,7 +405,7 @@ export default function ProfilePage({ token, onLogout }) {
                   <button
                     type="submit"
                     disabled={savingSkill || !availableSkills.length}
-                    className="w-full rounded-full bg-light-primary-container px-4 py-2.5 font-label text-label-md text-white transition-colors hover:bg-light-primary disabled:cursor-not-allowed disabled:opacity-60"
+                    className="btn-primary w-full"
                   >
                     {savingSkill
                       ? 'Adding…'
@@ -467,7 +421,7 @@ export default function ProfilePage({ token, onLogout }) {
       </main>
 
       <footer className="relative z-10 border-t border-light-outline-variant bg-white">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-6 py-4 font-body text-body-sm text-light-on-surface-variant sm:flex-row">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-5 py-4 sm:px-8 font-body text-body-sm text-light-on-surface-variant sm:flex-row">
           <p>PATHMATE — Student Growth &amp; Opportunity Platform</p>
           <p className="font-label text-label-md">Discover · Plan · Connect</p>
         </div>
@@ -478,8 +432,8 @@ export default function ProfilePage({ token, onLogout }) {
 
 function ProfileField({ label, name, type = 'text', value, onChange, error, ...props }) {
   return (
-    <label className="flex flex-col gap-1.5">
-      <span className="font-label text-label-md">{label}</span>
+    <label className="form-label">
+      <span>{label}</span>
       <input
         className={`${fieldClass} ${error ? 'border-light-error' : ''}`}
         type={type}
@@ -490,7 +444,7 @@ function ProfileField({ label, name, type = 'text', value, onChange, error, ...p
         {...props}
       />
       {error && (
-        <span className="font-body text-body-sm text-light-error" role="alert">
+        <span className="form-error" role="alert">
           {Array.isArray(error) ? error[0] : error}
         </span>
       )}
@@ -500,8 +454,8 @@ function ProfileField({ label, name, type = 'text', value, onChange, error, ...p
 
 function SectionHeader({ title, icon, children }) {
   return (
-    <header className="flex items-center justify-between border-b border-light-surface-container-high bg-light-surface-container-low px-6 py-4">
-      <h2 className="font-headline text-headline-md">{title}</h2>
+    <header className="card-header">
+      <h2 className="section-title">{title}</h2>
       {children || (
         <span className="material-symbols-outlined text-xl text-light-primary" aria-hidden="true">
           {icon}

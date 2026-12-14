@@ -28,14 +28,14 @@ function safePortfolioUrl(value) {
 function Section({ title, children }) {
   return (
     <section className="flex flex-col gap-2">
-      <h3 className="text-xs font-bold uppercase tracking-wide text-light-on-surface-variant">{title}</h3>
+      <h3 className="font-label text-label-md font-bold uppercase tracking-wide text-light-on-surface-variant">{title}</h3>
       {children}
     </section>
   )
 }
 
 function EmptyText({ children }) {
-  return <p className="text-sm italic text-light-on-surface-variant">{children}</p>
+  return <p className="font-body text-body-md italic text-light-on-surface-variant">{children}</p>
 }
 
 export default function ApplicantReviewModal({ application, isFull, pending, error, onClose, onApprove, onReject }) {
@@ -50,13 +50,13 @@ export default function ApplicantReviewModal({ application, isFull, pending, err
 
   return (
     <div
-      className="fixed inset-0 z-30 flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4"
+      className="modal-backdrop"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) closeIfIdle()
       }}
     >
       <section
-        className="my-auto flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl bg-white shadow-2xl"
+        className="my-auto flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-md bg-white shadow-xl"
         role="dialog"
         aria-modal="true"
         aria-labelledby="applicant-review-title"
@@ -67,15 +67,15 @@ export default function ApplicantReviewModal({ application, isFull, pending, err
               {initials(applicant.fullName)}
             </span>
             <div>
-              <h2 id="applicant-review-title" className="text-title-lg font-bold text-light-on-surface">{applicant.fullName}</h2>
-              <p className="text-sm text-light-on-surface-variant">
+              <h2 id="applicant-review-title" className="section-title">{applicant.fullName}</h2>
+              <p className="font-body text-body-md text-light-on-surface-variant">
                 {applicant.department || 'Jurusan belum diisi'} · Semester {applicant.semester}
               </p>
               <div className="mt-1"><ApplicationStatusBadge status={application.status} /></div>
             </div>
           </div>
-          <button type="button" onClick={closeIfIdle} disabled={pending} className="rounded-full px-3 py-1 text-light-on-surface-variant hover:bg-light-surface-container disabled:opacity-50" aria-label="Tutup">
-            ✕
+          <button type="button" onClick={closeIfIdle} disabled={pending} className="modal-close" aria-label="Tutup">
+            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
           </button>
         </header>
 
@@ -83,14 +83,14 @@ export default function ApplicantReviewModal({ application, isFull, pending, err
           {error && <Alert>{error}</Alert>}
 
           <Section title="Tentang saya">
-            {applicant.bio ? <p className="whitespace-pre-wrap text-sm leading-6">{applicant.bio}</p> : <EmptyText>Pelamar belum menulis bio.</EmptyText>}
+            {applicant.bio ? <p className="whitespace-pre-wrap font-body text-body-md leading-6">{applicant.bio}</p> : <EmptyText>Pelamar belum menulis bio.</EmptyText>}
           </Section>
 
           <Section title="Skill">
             {skills.length ? (
               <div className="flex flex-wrap gap-2">
                 {skills.map((item) => (
-                  <span key={item.skill.id} className="rounded-full bg-light-secondary-container px-3 py-1 text-xs font-semibold text-light-on-secondary-container">
+                  <span key={item.skill.id} className="rounded-full bg-light-secondary-container px-3 py-1 font-label text-label-md font-semibold text-light-on-secondary-container">
                     {item.skill.name} · {formatLevel(item.level)}
                   </span>
                 ))}
@@ -102,7 +102,7 @@ export default function ApplicantReviewModal({ application, isFull, pending, err
 
           <Section title="Portofolio">
             {portfolioUrl ? (
-              <a href={portfolioUrl} target="_blank" rel="noopener noreferrer" className="break-all text-sm font-semibold text-light-primary hover:underline">
+              <a href={portfolioUrl} target="_blank" rel="noopener noreferrer" className="btn-link break-all">
                 {portfolioUrl} ↗
               </a>
             ) : (
@@ -111,16 +111,16 @@ export default function ApplicantReviewModal({ application, isFull, pending, err
           </Section>
 
           <Section title="Pesan lamaran">
-            <p className="text-xs text-light-on-surface-variant">Dikirim {formatDateTime(application.createdAt)}</p>
+            <p className="meta-text">Dikirim {formatDateTime(application.createdAt)}</p>
             {application.message ? (
-              <p className="whitespace-pre-wrap rounded-sm bg-light-surface-container-low p-3 text-sm leading-6">{application.message}</p>
+              <p className="whitespace-pre-wrap rounded-sm bg-light-surface-container-low p-3 font-body text-body-md leading-6">{application.message}</p>
             ) : (
               <EmptyText>Pelamar tidak menulis pesan lamaran.</EmptyText>
             )}
           </Section>
 
           {canDecide && isFull && (
-            <p className="rounded-sm bg-amber-50 p-3 text-sm text-amber-900">
+            <p className="rounded-sm bg-amber-50 p-3 font-body text-body-md text-amber-900">
               Kuota anggota sudah penuh, sehingga pelamar tidak dapat diterima. Lamaran masih dapat ditolak.
             </p>
           )}
@@ -129,10 +129,10 @@ export default function ApplicantReviewModal({ application, isFull, pending, err
         <footer className="flex flex-wrap justify-end gap-2 border-t border-light-surface-container-high px-6 py-4">
           {canDecide ? (
             <>
-              <button type="button" onClick={closeIfIdle} disabled={pending} className="rounded-full px-4 py-2 text-sm font-semibold text-light-on-surface-variant hover:bg-light-surface-container-low disabled:opacity-50">
+              <button type="button" onClick={closeIfIdle} disabled={pending} className="btn-secondary">
                 Review nanti
               </button>
-              <button type="button" onClick={onReject} disabled={pending} className="rounded-full border border-light-outline-variant bg-white px-4 py-2 text-sm font-bold text-light-on-surface hover:bg-light-error-container hover:text-light-on-error-container disabled:cursor-not-allowed disabled:opacity-50">
+              <button type="button" onClick={onReject} disabled={pending} className="btn-danger">
                 Tolak
               </button>
               <button
@@ -140,13 +140,13 @@ export default function ApplicantReviewModal({ application, isFull, pending, err
                 onClick={onApprove}
                 disabled={pending || isFull}
                 title={isFull ? 'Kuota anggota sudah penuh' : undefined}
-                className="rounded-full bg-ink px-4 py-2 text-sm font-bold text-on-ink hover:bg-light-primary disabled:cursor-not-allowed disabled:opacity-50"
+                className="btn-primary"
               >
                 {pending ? 'Memproses...' : 'Terima'}
               </button>
             </>
           ) : (
-            <button type="button" onClick={onClose} className="rounded-full border border-light-outline-variant px-4 py-2 text-sm font-semibold hover:bg-light-surface-container-low">
+            <button type="button" onClick={onClose} className="btn-secondary">
               Tutup
             </button>
           )}

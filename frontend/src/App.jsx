@@ -7,6 +7,7 @@ import TeamsPage from './pages/TeamsPage.jsx'
 import TeamDetailPage from './pages/TeamDetailPage.jsx'
 import GoalsPage from './pages/GoalsPage.jsx'
 import GoalDetailPage from './pages/GoalDetailPage.jsx'
+import DashboardPage from './pages/DashboardPage.jsx'
 
 export default function App() {
   const [token, setToken] = useState(
@@ -31,7 +32,7 @@ export default function App() {
     <Routes>
       <Route
         path="/login"
-        element={token ? <Navigate to="/opportunities" replace /> : <LoginPage onLogin={login} />}
+        element={token ? <Navigate to="/dashboard" replace /> : <LoginPage onLogin={login} />}
       />
       <Route
         path="/profile"
@@ -63,7 +64,11 @@ export default function App() {
         path="/goals/:goalId"
         element={token ? <GoalDetailPage token={token} onLogout={logout} /> : <Navigate to="/login" replace />}
       />
-      <Route path="*" element={<Navigate to={token ? '/opportunities' : '/login'} replace />} />
+      <Route
+        path="/dashboard"
+        element={token ? <DashboardPage token={token} onLogout={logout} /> : <Navigate to="/login" replace />}
+      />
+      <Route path="*" element={<Navigate to={token ? '/dashboard' : '/login'} replace />} />
     </Routes>
   )
 }
