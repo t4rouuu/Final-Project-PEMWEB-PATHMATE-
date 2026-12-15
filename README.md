@@ -1,49 +1,44 @@
-# PATHMATE — Student Growth & Opportunity Platform
+# PATHMATE
 
-**Find opportunities. Plan your growth. Build together.**
+**Student Growth & Opportunity Platform**  
+*Find opportunities. Plan your growth. Build together.*
 
-Proyek akhir Pemrograman Web (ET234305), Semester 3, Departemen Teknologi Informasi, Institut Teknologi Sepuluh Nopember (ITS).
+Laporan Final Project Pemrograman Web (ET234305) · Semester 3  
+Departemen Teknologi Informasi — Institut Teknologi Sepuluh Nopember (ITS)
 
-## Anggota Kelompok dan Pembagian Tanggung Jawab
+## Anggota kelompok
 
-| Anggota | Nama / NRP | Tanggung jawab modul dan presentasi |
+| Nama | NRP | Modul dan tanggung jawab presentasi |
 | --- | --- | --- |
-| Anggota 1 | A. Algifari Rantiga Isdar — 5027251112 | Authentication, User Management, Profile & Skill Management, Dashboard Monitoring |
-| Anggota 2 | Danish Faeyza Rusmawan — 5027251028 | Opportunity Management, Discovery, Search, Filter, Sorting & Pagination, Skill Picker & Skill Match, Application Submission |
-| Anggota 3 | Marvelino Davas — 5027251085 | Application Processing, Business Rules & Database Transaction, Team Management, Activity Log, Goal & Task Management |
+| A. Algifari Rantiga Isdar | 5027251112 | Authentication, Profile & Skills, Dynamic Navbar Initials, Dashboard |
+| Danish Faeyza Rusmawan | 5027251028 | Opportunity Management, Discovery, Skill Picker & Match, Create Shortcut, Application Submission |
+| Marvelino Davas | 5027251085 | Application Processing, Business Rules & Transaction, Team Management, Activity Log, Goal & Task Management |
 
-Setiap anggota bertanggung jawab atas analisis kebutuhan, rancangan database, ERD, serta pengujian yang berkaitan dengan modulnya. UI/UX, integrasi sistem, dokumentasi, dan persiapan demo dikoordinasikan bersama. Seluruh anggota tetap perlu memahami arsitektur sistem, seluruh ERD, dan alur integrasi frontend–backend–database.
+Analisis, rancangan database, ERD dan pengujian dibagi sesuai modul; integrasi, UI/UX dan dokumentasi dikoordinasikan bersama. Tanggung jawab presentasi tidak identik dengan seluruh riwayat implementasi: Marvelino juga mengerjakan Dashboard, penyempurnaan Opportunity dan refinement frontend terakhir. Seluruh anggota memahami arsitektur dan ERD sistem.
 
-## Tentang PATHMATE
+**Navigasi laporan:** [Latar belakang](#1-latar-belakang) · [Arsitektur](#2-arsitektur-sistem) · [ERD](#3-database-dan-erd) · [Proses bisnis](#4-proses-bisnis) · [Implementasi](#5-implementasi-dan-alur-aplikasi) · [Pengujian](#6-pengujian) · [Kesimpulan](#7-kesimpulan) · [Lampiran](#lampiran-teknis)
 
-PATHMATE adalah aplikasi web untuk membantu mahasiswa menemukan kesempatan pengembangan diri, mencari anggota tim, mengelola lamaran, dan merencanakan target belajar. Proses bisnis utama adalah **Opportunity Application & Team Formation**, mulai dari publikasi kesempatan hingga keputusan lamaran dan pembentukan tim.
+---
 
-## 1. Analisis masalah dan kebutuhan pengguna
+## 1. Latar belakang
 
-Kesempatan seperti kompetisi, hackathon, dan proyek mahasiswa dapat tersebar di berbagai kanal komunikasi. Mahasiswa yang belum memiliki jaringan pertemanan luas dapat kesulitan menemukan kesempatan atau rekan dengan skill yang sesuai. Pemilik kesempatan juga membutuhkan cara untuk meninjau lamaran, memantau kuota, dan mengetahui siapa yang telah bergabung.
+### Permasalahan
 
-PATHMATE dirancang untuk mengatasi masalah tersebut melalui tiga aktivitas yang terhubung:
+Informasi kompetisi, hackathon, dan proyek mahasiswa tersebar di berbagai kanal. Mahasiswa perlu menemukan kesempatan yang relevan dan rekan dengan kemampuan yang sesuai, sementara pemilik kesempatan perlu mengelola lamaran serta kuota tim secara terstruktur.
 
-| Aktivitas | Kebutuhan pengguna | Solusi |
+### Solusi
+
+PATHMATE menghubungkan tiga aktivitas dalam satu aplikasi web:
+
+| **Discover** | **Connect** | **Plan** |
 | --- | --- | --- |
-| Discover | Menemukan kesempatan yang relevan | Pencarian, filter kategori dan skill, pengurutan, pagination, indikator Skill Match |
-| Connect | Merekrut atau bergabung dengan tim | Publikasi kesempatan, pengiriman lamaran, review, keputusan, daftar anggota, riwayat aktivitas |
-| Plan | Menyiapkan kemampuan dan target pribadi | Goal Planner, task, tenggat, progres penyelesaian, tautan opsional ke kesempatan |
+| Menemukan kesempatan melalui pencarian, filter dan Skill Match. | Mengirim lamaran, mengambil keputusan dan membentuk tim. | Mengelola target pribadi, task dan progres. |
 
-Pengguna utama adalah mahasiswa. Akun yang sama dapat bertindak sebagai **owner** ketika membuat kesempatan dan sebagai **applicant** ketika melamar kesempatan milik mahasiswa lain. Owner dan applicant bukan dua jenis akun yang terpisah; hak akses ditentukan berdasarkan hubungan pengguna dengan data yang diakses.
+**Target pengguna:** mahasiswa. Satu akun dapat menjadi **owner** pada kesempatan yang dibuatnya dan **applicant** pada kesempatan milik orang lain. Keduanya bukan jenis akun terpisah; hak akses ditentukan oleh relasi pengguna dengan data.
 
-Tujuan proyek adalah memudahkan discovery, membuat pembentukan tim lebih terstruktur, dan membantu mahasiswa memantau pengembangan diri. Analisis kebutuhan ini merupakan dasar rancangan aplikasi, bukan klaim bahwa efektivitasnya telah terbukti melalui survei atau pengujian pengguna berskala luas.
+**Tujuan:** membantu discovery, rekrutmen tim dan perencanaan pengembangan diri, dengan monitoring melalui dashboard. Analisis ini merupakan dasar rancangan, bukan hasil survei pengguna.
 
-## 2. Fitur aplikasi
-
-- **Authentication dan Profile:** register, login, profil, portfolio, dan skill beserta level kemampuan.
-- **Opportunity Management:** membuat, melihat, mengubah, menghapus, mencari, memfilter, mengurutkan, dan menelusuri kesempatan secara terpaginasikan.
-- **Skill Match:** membandingkan nama skill pada profil dengan persyaratan kesempatan; menampilkan persentase serta skill yang sudah atau belum dimiliki. Indikator bersifat informatif, bukan syarat melamar.
-- **Application & Team Management:** pengiriman lamaran dengan referensi CV, review oleh owner, approve/reject, pembentukan tim otomatis saat approve, dan activity log.
-- **Goal Planner:** CRUD goal dan task, status task, progres penyelesaian, serta tautan opsional ke opportunity.
-- **Dashboard:** ringkasan kesempatan, lamaran, tim, goal, task, distribusi kategori/status lamaran, dan aktivitas terbaru; diperbarui otomatis setiap 30 detik ketika halaman dashboard aktif/mounted.
-
-## 3. Arsitektur dan teknologi
+## 2. Arsitektur sistem
 
 ```mermaid
 flowchart LR
@@ -54,62 +49,56 @@ flowchart LR
     B --> F
 ```
 
-| Lapisan | Teknologi | Fungsi |
+| Lapisan | Teknologi | Tanggung jawab |
 | --- | --- | --- |
-| Frontend | React 18, React Router 7, Tailwind CSS 3, Vite 6 | Component, routing, form, state, tampilan dan komunikasi API |
-| Backend | Node.js, Express 4 | REST API, validasi, aturan bisnis dan otorisasi |
-| Database | PostgreSQL (lokal atau Neon), Prisma 6.12 | Model relasional, query, migrasi, transaksi |
-| Authentication | JWT, bcryptjs | Autentikasi request dan hashing password |
-| Version control | Git, GitHub | Kolaborasi dan riwayat perubahan |
+| Frontend | React 18, React Router 7, Tailwind CSS 3, Vite 6 | UI, form, routing, state, Fetch API |
+| Backend | Node.js, Express 4 | REST API, autentikasi, otorisasi, validasi dan aturan bisnis |
+| Database | PostgreSQL / Neon, Prisma 6.12 | Penyimpanan relasional, query, constraint dan transaksi |
+| Authentication | JWT, bcryptjs | Token autentikasi dan hashing password |
 
-Struktur direktori utama:
+Frontend berjalan di `localhost:5173`, backend di `localhost:3000`, dan database menggunakan PostgreSQL lokal atau Neon. Browser tidak mengakses database secara langsung.
 
-```text
-frontend/
-  src/
-    components/      # Komponen UI yang digunakan kembali
-    pages/           # Halaman aplikasi
-    services/api.js  # Fetch API dan fungsi request per modul
-    styles/index.css # Shared Tailwind styles
-    App.jsx          # Routing dan state authentication
-backend/
-  prisma/
-    schema.prisma    # Model dan relasi database
-    migrations/      # Riwayat perubahan struktur database
-    seed.js          # Data awal katalog skill
-  src/
-    routes/          # Endpoint dan aturan bisnis
-    middleware/      # Autentikasi, penanganan error, async handler
-    lib/prisma.js    # Prisma Client
-    app.js           # Konfigurasi Express dan pemasangan router
-    server.js        # Menjalankan HTTP server
-```
+**Alur request:** aksi pengguna → React → `services/api.js` → HTTP request → Express middleware dan router → Prisma → PostgreSQL → response JSON → pembaruan state React → UI.
 
-## 4. Proses bisnis utama
+## 3. Database dan ERD
+
+Database menggunakan sembilan model. Diagram berikut menampilkan hubungan antarmodel; atribut lengkap tersedia pada ERD detail di bawahnya.
 
 ```mermaid
-flowchart TD
-    A[Owner membuat opportunity] --> B[Applicant menemukan opportunity]
-    B --> C[Applicant mengirim lamaran dan referensi CV]
-    C --> P[PENDING]
-    P -->|Owner mulai review| R[UNDER_REVIEW]
-    R --> D{Keputusan owner}
-    D -->|Approve jika kuota tersedia| Y[APPROVED]
-    D -->|Reject| N[REJECTED]
-    Y --> T[Application diperbarui + TeamMember dibuat + ActivityLog dicatat]
-    N --> L[Application diperbarui + ActivityLog dicatat]
+erDiagram
+    USER ||--o{ USER_SKILL : has
+    SKILL ||--o{ USER_SKILL : assigned_to
+    USER ||--o{ OPPORTUNITY : owns
+    OPPORTUNITY ||--o{ APPLICATION : receives
+    USER ||--o{ APPLICATION : submits
+    OPPORTUNITY ||--o{ TEAM_MEMBER : contains
+    USER ||--o{ TEAM_MEMBER : joins
+    USER ||--o{ ACTIVITY_LOG : performs
+    OPPORTUNITY ||--o{ ACTIVITY_LOG : records
+    APPLICATION o|--o{ ACTIVITY_LOG : referenced_by
+    USER ||--o{ GOAL : creates
+    OPPORTUNITY o|--o{ GOAL : related_to
+    GOAL ||--o{ TASK : contains
 ```
 
-| Status lamaran | Tindakan yang diizinkan | Pelaku |
+| Model | Fungsi | Relasi utama |
 | --- | --- | --- |
-| `PENDING` | Mulai review → `UNDER_REVIEW` | Owner |
-| `UNDER_REVIEW` | Approve → `APPROVED`, atau reject → `REJECTED` | Owner |
-| `APPROVED` | Lihat keputusan dan tim; tidak ada transisi lanjutan | Owner/applicant |
-| `REJECTED` | Lihat keputusan; tidak ada transisi lanjutan | Owner/applicant |
+| `User` | Akun dan profil | Owner, applicant, anggota, aktor log dan pemilik goal |
+| `Skill` | Katalog skill | Terhubung ke UserSkill |
+| `UserSkill` | Skill dan level pengguna | Junction User–Skill, PK gabungan |
+| `Opportunity` | Kesempatan, syarat dan kuota | Owner dari User; induk Application dan TeamMember |
+| `Application` | Lamaran dan status | Applicant dan opportunity |
+| `TeamMember` | Keanggotaan setelah approval | User dan opportunity |
+| `ActivityLog` | Riwayat proses lamaran | Aktor, opportunity, application opsional |
+| `Goal` | Target pribadi | User; opportunity opsional |
+| `Task` | Pekerjaan dalam goal | Goal sebagai induk |
 
-Status kesempatan `OPEN` dan `CLOSED` berbeda dengan status lamaran. Kesempatan yang ditutup, melewati tenggat, atau penuh tidak menerima lamaran baru. Owner tetap dapat memproses lamaran yang telah masuk; approval tetap memerlukan kuota. Owner tidak menghabiskan slot rekrutmen. `maxMembers = null` berarti kuota tidak dibatasi. Membuka detail tidak otomatis mengubah status lamaran.
+**Keputusan desain:** `Goal`–`Task` merupakan one-to-many (parent-detail); `User`–`Skill` merupakan many-to-many melalui `UserSkill`. Lamaran dan keanggotaan dipisah karena tidak setiap pelamar diterima. Primary key gabungan dan unique constraint mencegah skill, lamaran, serta anggota ganda. Relasi opsional menggunakan `SetNull` sesuai skema, sedangkan relasi induk-detail yang relevan menggunakan `Cascade`.
 
-## 5. Database dan ERD
+Schema lengkap: [`backend/prisma/schema.prisma`](backend/prisma/schema.prisma).
+
+<details>
+<summary><strong>ERD lengkap — atribut, PK, FK, dan constraint</strong></summary>
 
 ```mermaid
 erDiagram
@@ -218,7 +207,10 @@ Model terdiri atas sembilan tabel yang digunakan oleh aplikasi. `PK` adalah prim
 - `Opportunity.requiredSkills` adalah array nama skill (`String[]`), bukan foreign key ke tabel `Skill`. Katalog backend digunakan sebagai pilihan pada UI, tanpa mengubah kontrak penyimpanan.
 - `Application.message` menyimpan nama atau tautan CV. Aplikasi tidak menyediakan penyimpanan berkas CV.
 
-### Migrasi dan seed
+</details>
+
+<details>
+<summary><strong>Migration dan seed</strong></summary>
 
 Riwayat migrasi di [`backend/prisma/migrations`](backend/prisma/migrations):
 
@@ -230,7 +222,259 @@ Riwayat migrasi di [`backend/prisma/migrations`](backend/prisma/migrations):
 
 [`seed.js`](backend/prisma/seed.js) mengisi sembilan skill awal: React.js, Tailwind CSS, PostgreSQL, UI/UX Design, Node.js, Prisma ORM, Express.js, Figma, dan Python. Seed menggunakan `upsert` berdasarkan nama unik sehingga dapat dijalankan kembali tanpa menduplikasi nama yang sama.
 
-## 6. Aturan bisnis dan transaksi
+</details>
+
+## 4. Proses bisnis
+
+Proses inti PATHMATE adalah **Opportunity Application & Team Formation**: publikasi kesempatan, pengiriman lamaran, review, keputusan, dan pembentukan tim.
+
+```mermaid
+flowchart TD
+    A[Owner membuat kesempatan] --> B[Applicant mengirim lamaran]
+    B --> P[PENDING]
+    P -->|Mulai review| R[UNDER_REVIEW]
+    R --> D{Keputusan owner}
+    D -->|Approve jika kuota tersedia| Y[APPROVED]
+    D -->|Reject| N[REJECTED]
+    Y --> T[Anggota tim dan activity log dibuat]
+    N --> L[Activity log penolakan dibuat]
+```
+
+| Status | Makna |
+| --- | --- |
+| `PENDING` | Lamaran telah dikirim, belum direview |
+| `UNDER_REVIEW` | Owner sedang meninjau lamaran |
+| `APPROVED` | Lamaran diterima dan applicant menjadi anggota tim |
+| `REJECTED` | Lamaran ditolak tanpa membuat anggota tim |
+
+Empat status tersebut membentuk alur bercabang; `APPROVED` dan `REJECTED` adalah status akhir. Kesempatan memiliki status terpisah (`OPEN`/`CLOSED`). Kesempatan penuh, ditutup atau melewati tenggat tidak menerima lamaran baru. Owner tetap dapat memproses lamaran sebelumnya, dengan pengecekan kuota saat approval.
+
+## 5. Implementasi dan alur aplikasi
+
+**Studi kasus ilustratif — rekrutmen tim GEMASTIK.** Owner A memublikasikan kesempatan dengan satu slot rekrutmen. Applicant B dan C melamar sebelum kuota terisi. B diterima; C tidak dapat diterima ketika kuota penuh dan dapat ditolak. B kemudian menyusun goal persiapan lomba dan memantau dashboard pribadi. Angka pada contoh berikut adalah ilustrasi skenario, bukan bukti hasil uji final.
+
+### 5.1 Authentication, Profile & Skills
+
+Mahasiswa melakukan register/login, melengkapi profil, dan memilih skill dari katalog. Password di-hash menggunakan bcrypt; JWT digunakan pada request yang memerlukan autentikasi. Inisial Navbar diturunkan dari nama profil yang dimuat ketika token berubah dan diperbarui setelah profil berhasil disimpan.
+
+| Alur | Implementasi |
+| --- | --- |
+| Login | Form React → `POST /api/auth/login` → validasi password → JWT → penyimpanan token dan navigasi |
+| Profil dan skill | `GET/PATCH /api/users/me`, `GET /api/skills`, endpoint tambah/hapus skill |
+| Tabel | `User`, `Skill`, `UserSkill` |
+| Kode | [LoginPage](frontend/src/pages/LoginPage.jsx) · [ProfilePage](frontend/src/pages/ProfilePage.jsx) · [App](frontend/src/App.jsx) · [Navbar](frontend/src/components/Navbar.jsx) · [auth.js](backend/src/routes/auth.js) · [users.js](backend/src/routes/users.js) · [authenticate.js](backend/src/middleware/authenticate.js) |
+
+> **Dokumentasi UI — Profil, skill, dan inisial pengguna.** Tangkapan layar belum dilampirkan.
+
+<!-- ![Profil, skill, dan inisial pengguna](docs/screenshots/01-profile.png) -->
+
+### 5.2 Opportunity Management
+
+Owner A membuat kesempatan GEMASTIK dengan judul, deskripsi, kategori, required skills, deadline dan kuota satu anggota di luar owner. Opportunity dapat dibaca, diubah dan dihapus sesuai hak akses. Shortcut **Buat Kesempatan** di Navbar mengarah ke `/opportunities?create=1`; `useSearchParams` membuka form yang sudah ada lalu menghapus parameter menggunakan replace navigation. Tidak ada data baru sebelum submit.
+
+| Alur | Implementasi |
+| --- | --- |
+| Create | Form → `POST /api/opportunities` → validasi backend → simpan opportunity dengan `ownerId` pengguna login |
+| Read/update/delete | `GET/PATCH/DELETE /api/opportunities/:id`; perubahan hanya oleh owner |
+| Tabel | `Opportunity`, `User` |
+| Kode | [Navbar](frontend/src/components/Navbar.jsx) · [OpportunitiesPage](frontend/src/pages/OpportunitiesPage.jsx) · [opportunities.js](backend/src/routes/opportunities.js) |
+
+> **Dokumentasi UI — Form dan publikasi kesempatan.** Tangkapan layar belum dilampirkan.
+
+<!-- ![Form dan publikasi kesempatan](docs/screenshots/02-create.png) -->
+
+### 5.3 Discovery, Skill Match & Application
+
+B mencari kesempatan melalui tab Jelajahi. Search, filter, sorting dan pagination diproses backend; filter diterapkan sebelum `skip` dan `take`, dengan sembilan item per halaman secara default. Skill Picker mengambil pilihan dari katalog backend.
+
+**Skill Match** adalah perbandingan nama skill, bukan seleksi otomatis. Misalnya B menguasai React.js dan PostgreSQL, sedangkan opportunity membutuhkan React.js, PostgreSQL dan Node.js: `round(2 / 3 × 100) = 67%`. Level skill tidak dihitung; indikator tidak membatasi hak untuk melamar.
+
+B dan C mengirim referensi CV (nama atau tautan, bukan upload file). Backend memvalidasi status, tenggat, kuota, larangan melamar kesempatan sendiri dan duplikasi; lamaran berstatus `PENDING` serta log submission dibuat secara atomik.
+
+| Alur | Implementasi |
+| --- | --- |
+| Discovery | `GET /api/opportunities` dengan query parameter, response `data` dan `meta` |
+| Apply | `POST /api/opportunities/:id/applications` dengan body `message` berisi referensi CV |
+| Tabel | `Opportunity`, `Application`, `UserSkill`, `Skill`, `ActivityLog` |
+| Kode | [OpportunitiesPage](frontend/src/pages/OpportunitiesPage.jsx) · [api.js](frontend/src/services/api.js) · [opportunities.js](backend/src/routes/opportunities.js) |
+
+> **Dokumentasi UI — Discovery, filter, Skill Match dan pagination.** Tangkapan layar belum dilampirkan.
+
+<!-- ![Discovery, filter, Skill Match dan pagination](docs/screenshots/03-discover.png) -->
+
+> **Dokumentasi UI — Lamaran dalam status PENDING.** Tangkapan layar belum dilampirkan.
+
+<!-- ![Lamaran dalam status PENDING](docs/screenshots/04-application-pending.png) -->
+
+### 5.4 Application Review & Decision
+
+Owner A membuka Tim Saya dan detail tim, lalu memilih **Mulai review** sehingga status berubah menjadi `UNDER_REVIEW`. Owner meninjau profil, skill dan referensi CV sebelum memilih Terima atau Tolak. Membuka detail saja tidak mengubah status.
+
+`PATCH /api/applications/:applicationId/status` menerima status tujuan. Backend memeriksa identitas owner dan transisi yang diizinkan. Applicant tidak dapat menyetujui lamarannya sendiri.
+
+**Kode:** [TeamDetailPage](frontend/src/pages/TeamDetailPage.jsx) · [ApplicantReviewModal](frontend/src/components/ApplicantReviewModal.jsx) · [applications.js](backend/src/routes/applications.js).
+
+> **Dokumentasi UI — Review pelamar dan pilihan keputusan.** Tangkapan layar belum dilampirkan.
+
+<!-- ![Review pelamar dan pilihan keputusan](docs/screenshots/05-application-review.png) -->
+
+### 5.5 Team Formation, Transaction & Activity Log
+
+Ketika B diterima, tiga perubahan harus berhasil bersama: status `Application` menjadi APPROVED, `TeamMember` dibuat, dan `ActivityLog` mencatat approval. B dapat melihat tim yang diikuti. Owner tidak menghabiskan slot rekrutmen.
+
+```mermaid
+sequenceDiagram
+    participant F as React / Team Detail
+    participant E as Express API
+    participant P as Prisma
+    participant D as PostgreSQL
+    F->>E: PATCH /api/applications/:id/status (APPROVED)
+    E->>E: Verifikasi JWT dan input
+    E->>P: Serializable transaction
+    P->>D: Validasi owner, status, kuota
+    P->>D: Update Application + insert TeamMember + insert ActivityLog
+    D-->>P: Commit atau rollback
+    P-->>E: Hasil transaksi atau error
+    E-->>F: HTTP response dan JSON
+    F->>F: Muat ulang data tim atau tampilkan error
+```
+
+| Aturan | Perlindungan di backend |
+| --- | --- |
+| Ownership | `opportunity.ownerId` harus sama dengan identitas JWT |
+| Status | `allowedTransitions` dan conditional update pada status sebelumnya |
+| Kuota | Hitung jumlah APPROVED dalam transaksi; C tidak dapat diterima jika slot sudah terisi |
+| Atomicity | `prisma.$transaction()` memastikan update, anggota, dan log berhasil bersama atau dibatalkan |
+| Concurrency | Isolation `Serializable`, unique constraint dan HTTP 409 jika konflik; tanpa retry otomatis |
+
+Apabila insert `TeamMember` gagal setelah status diperbarui, perubahan status ikut dibatalkan. C masih dapat ditolak setelah kuota penuh, tanpa membuat anggota tambahan. Detail tim hanya tersedia bagi owner/anggota; daftar pelamar dan log detail bagi owner.
+
+**Kode:** [applications.js](backend/src/routes/applications.js) · [teams.js](backend/src/routes/teams.js) · [TeamDetailPage](frontend/src/pages/TeamDetailPage.jsx).
+
+> **Dokumentasi UI — Roster tim, kuota, dan activity log setelah approval.** Tangkapan layar belum dilampirkan.
+
+<!-- ![Roster tim, kuota, dan activity log setelah approval](docs/screenshots/06-team-approved.png) -->
+
+> **Dokumentasi UI — Aksi penerimaan tidak tersedia ketika kuota penuh.** Tangkapan layar belum dilampirkan.
+
+<!-- ![Aksi penerimaan tidak tersedia ketika kuota penuh](docs/screenshots/07-negative-case.png) -->
+
+### 5.6 Goal Planner & Task Management
+
+B membuat goal Persiapan GEMASTIK dan dapat menautkannya ke opportunity secara opsional. Setiap goal memiliki task yang dapat dibuat, dibaca, diubah dan dihapus. Task memiliki status `PENDING`, `IN_PROGRESS`, dan `COMPLETED`.
+
+**Progress = `round(completedTasks / totalTasks × 100)`.** Satu dari dua task selesai menghasilkan 50%; tanpa task progres 0%. Persentase dihitung dari status task, bukan disimpan sebagai kolom terpisah. Backend memvalidasi pemilik goal dan relasi task dengan goal.
+
+| Alur | Implementasi |
+| --- | --- |
+| Goal | CRUD `/api/goals` dan `/api/goals/:goalId` |
+| Task | POST/PATCH/DELETE endpoint task di bawah goal |
+| Tabel | `Goal`, `Task` (parent-detail) |
+| Kode | [GoalsPage](frontend/src/pages/GoalsPage.jsx) · [GoalDetailPage](frontend/src/pages/GoalDetailPage.jsx) · [goals.js](backend/src/routes/goals.js) |
+
+> **Dokumentasi UI — Goal, task dan progres penyelesaian.** Tangkapan layar belum dilampirkan.
+
+<!-- ![Goal, task dan progres penyelesaian](docs/screenshots/08-goal-planner.png) -->
+
+### 5.7 Dashboard Monitoring
+
+Dashboard B menampilkan kesempatan terbuka, lamaran miliknya, tim yang dimiliki/diikuti, goal, task, aktivitas dan distribusi kategori/status lamaran. Data diperbarui otomatis setiap 30 detik ketika halaman mounted; pengguna juga dapat refresh manual.
+
+`GET /api/dashboard?category=...&status=...` menghitung seluruh lamaran keluar pengguna yang sesuai filter. Daftar recent dibatasi lima item, tetapi agregasi tidak dibatasi lima. Overview utama tidak ikut berubah ketika filter laporan lamaran diubah. Jika terdapat tujuh lamaran, total laporan tanpa filter tetap tujuh meskipun recent hanya menampilkan lima.
+
+**Kode:** [DashboardPage](frontend/src/pages/DashboardPage.jsx) · [dashboard.js](backend/src/routes/dashboard.js).
+
+> **Dokumentasi UI — Dashboard dan total seluruh lamaran.** Tangkapan layar belum dilampirkan.
+
+<!-- ![Dashboard dan total seluruh lamaran](docs/screenshots/09-dashboard.png) -->
+
+> **Dokumentasi UI — Dashboard setelah filter kategori dan status.** Tangkapan layar belum dilampirkan.
+
+<!-- ![Dashboard setelah filter kategori dan status](docs/screenshots/10-dashboard-filtered.png) -->
+
+## 6. Pengujian
+
+Pengujian API selama pengembangan menggunakan data sintetis. Tabel berikut merangkum hasil yang tercatat; hasil historis tidak sama dengan pengujian ulang browser pada commit final.
+
+| Skenario | Hasil pengembangan yang tercatat |
+| --- | --- |
+| Approval berhasil (M2) | APPROVED, anggota dan log dibuat |
+| Rollback (M2) | Insert anggota sengaja dibuat konflik; HTTP 409, status tetap UNDER_REVIEW dan tidak ada approval log baru |
+| Concurrency (M2) | Tiga percobaan dua approval untuk satu slot: satu 200 dan satu 409 pada setiap percobaan |
+| Goal dan task (M4) | CRUD dan perubahan progres lulus; akses pengguna lain ditolak 403 |
+| Dashboard (M5) | Total 7, recent 5; filter kategori/status sesuai; progres berubah 60% → 80% setelah pembaruan |
+| Pagination dan negative case (M6.2B) | 12 data terbagi 9 + 3; konflik duplikasi/kuota/status menghasilkan 409 |
+| Frontend final refinement (D3.8) | Build dan `git diff --check` dilaporkan lulus; browser belum terverifikasi dalam laporan |
+
+**Status bukti akhir:** hasil browser versi final, persistensi setelah refresh, screenshot positive/negative case dan dashboard terfilter belum dilampirkan. Skenario pada Bagian 5 menjelaskan perilaku yang dirancang; bukti aktual perlu melengkapi laporan.
+
+<details>
+<summary><strong>Detail hasil pengujian historis dan sumber milestone</strong></summary>
+
+Ringkasan berikut berasal dari laporan milestone pengembangan 13–15 Desember 2026. Pengujian API sebelumnya menggunakan fixture sintetis pada database pengembangan yang saat itu terisolasi; fixture dibersihkan setelah pengujian. Hasil historis ini bukan klaim bahwa seluruh skenario telah dijalankan ulang pada versi final.
+
+| ID / sumber | Skenario | Hasil tercatat |
+| --- | --- | --- |
+| M2 | Approval berhasil | Status APPROVED, anggota tim dan approval log dibuat |
+| M2 RB | Insert TeamMember gagal karena unique constraint setelah update status | HTTP 409; status tetap UNDER_REVIEW, updatedAt tidak berubah, tidak ada APPROVED log baru |
+| M2 C1–C3 | Dua approval bersamaan untuk satu slot | Dalam tiga percobaan, satu HTTP 200 dan satu 409; hanya satu anggota dan satu log approval |
+| M2 CB1–CB3 | Approval bersamaan dengan penurunan kuota 2 → 1 | Penurunan kuota berhasil dan approval 409 dalam tiga percobaan; jumlah approved tidak melampaui kuota |
+| M4 T1–T6 | Goal/task CRUD, perhitungan progres, ownership | PASS; termasuk 0%, 25%, 50%, 100%, 67% setelah task dibuka kembali; pengguna lain 403 |
+| M5 T3–T6 | Dashboard kategori/status dan semua record | Total 7 lamaran, recent 5; PENDING 2, UNDER_REVIEW 1, APPROVED 2, REJECTED 2; kategori A 4, B 3; filter terpisah/gabungan PASS |
+| M5 T11 | Dashboard setelah approval dan task selesai | Progres keseluruhan 60% → 80%; status dan jumlah tim diperbarui pada fetch berikutnya |
+| M6.2B T1–T6 | Pagination, filter, sorting | 12 opportunity dibagi 9 + 3, tanpa duplikasi pada data uji; total dan filter cocok dengan database |
+| M6.2B T11 | Duplicate application, kuota penuh, perubahan status tidak sah | HTTP 409; anggota dan approval log tidak bertambah |
+| M6.2G | Build frontend dan git diff check | PASS; Skill Match diperiksa secara statis. Custom logic tests tidak dijalankan; verifikasi browser belum tercatat |
+| D3.8 | Build frontend setelah redesign, inisial Navbar, tab, shortcut dan dekorasi lingkaran | Dilaporkan PASS; build 2,98 detik, CSS 44,74 kB, JS 291,48 kB; `git diff --check` exit 0. Browser belum terverifikasi dalam laporan D3.8 |
+
+Sumber internal pengembangan: laporan/review bundle M2, `M4-review-bundle.txt`, `M5-review-bundle.txt`, `M6.2B-review-bundle.txt`, `M6.2G-review-bundle.txt`, serta laporan implementasi D3.8. Lampirkan hanya bukti yang telah diperiksa dan disanitasi dari informasi sensitif apabila ingin menyertakan laporan asli pada repository.
+
+</details>
+
+<details>
+<summary><strong>Checklist verifikasi versi akhir (hasil aktual belum dicatat)</strong></summary>
+
+**Status:** menunggu hasil pengujian browser versi akhir dan tangkapan layar asli. Tabel ini adalah panduan pelaksanaan, bukan hasil uji yang diklaim lulus. Gunakan akun demo dan data sintetis yang disepakati kelompok; jangan mengubah data mahasiswa lain.
+
+| ID | Langkah uji | Hasil yang diharapkan | Hasil aktual / bukti |
+| --- | --- | --- | --- |
+| U1 – alur berhasil | A membuat opportunity; B melamar dengan referensi CV; A mulai review dan approve; B membuka Tim Saya; refresh halaman | PENDING → UNDER_REVIEW → APPROVED, B menjadi anggota, kuota dan log sesuai, data tetap tersimpan | Belum dicatat |
+| U2 – positive case | Applicant lain melamar pada kesempatan terbuka; owner review dan reject; buat goal dan task lalu tandai selesai | REJECTED tanpa anggota baru; log tercatat; progres goal sesuai task | Belum dicatat |
+| U3 – negative case | Coba lamaran duplikat, atau setujui applicant kedua pada kesempatan dengan satu slot yang sudah terisi | UI menolak/menonaktifkan aksi sesuai aturan; jika request konflik dikirim, API 409; data tidak berubah | Belum dicatat |
+| U4 – dashboard | Siapkan lebih dari lima lamaran milik satu applicant; bandingkan seluruh daftar lamaran dengan total dashboard dan kategori/status terfilter; ubah status melalui owner lalu amati refresh | Total seluruh record cocok meski recent hanya lima; filter tepat; dashboard memperbarui data otomatis | Belum dicatat |
+| U5 – daftar utama | Gunakan lebih dari sembilan opportunity yang terlihat; buka halaman berikutnya, gabungkan pencarian, filter skill/kategori, dan sorting | Hasil sesuai filter, metadata total benar, tidak ada pengulangan pada dataset yang tidak berubah | Belum dicatat |
+| U6 – fitur tambahan | Atur skill profil, buka opportunity pengguna lain yang membutuhkan tiga skill (dua cocok); edit pilihan skill | Match 67%; pilihan dapat ditambah/dihapus; tidak memblokir lamaran | Belum dicatat |
+| U7 – Navbar | Login dua akun, refresh dan ubah nama; buka shortcut create dari Dashboard/Opportunities, tutup tanpa submit; buka Jelajahi biasa | Inisial sesuai akun; modal terbuka hanya melalui shortcut; tidak ada record baru sebelum submit | Belum dicatat |
+| U8 – UI | Periksa mobile/desktop, tab, modal, keyboard focus, wave dan dekorasi panel | Kontrol dapat diakses; tidak ada overflow/cutoff yang mengganggu; tampilan sesuai rancangan | Belum dicatat |
+
+Untuk U4, dashboard menghitung lamaran pengguna yang sedang login, bukan seluruh lamaran masuk milik owner. Data uji dan filter harus menggunakan cakupan pengguna yang sama. Bila negative case tidak dapat dipicu melalui tombol karena UI sudah menonaktifkannya, bukti API historis dapat melengkapi screenshot UI, dengan keterangan versi pengujian.
+
+</details>
+
+## 7. Kesimpulan
+
+PATHMATE mengintegrasikan discovery, rekrutmen tim, target pengembangan diri dan monitoring. Proses lamaran memiliki empat status dengan percabangan keputusan, sedangkan transaksi dan validasi backend menjaga konsistensi pembentukan tim.
+
+| Aspek proyek akhir | Implementasi |
+| --- | --- |
+| Analisis kebutuhan dan proses end-to-end | Discover, Connect, Plan; empat status lamaran dengan keputusan owner |
+| Database relasional | Sembilan tabel, parent-detail, many-to-many, ERD, migration, seed |
+| Business rules dan transaksi | Ownership, kuota, duplicate prevention, log, rollback dan concurrency |
+| Express dan REST API | CRUD, search, filter, sort, server-side pagination, opsi data dinamis |
+| React dan Tailwind | Routing, props, state, effects, Fetch, form, loading/empty/error states |
+| Dashboard | Agregasi berdasarkan filter dan pembaruan otomatis |
+| Dokumentasi dan pengujian | Laporan, source code, hasil historis; bukti UI versi akhir belum lengkap |
+
+**Batasan:** PATHMATE merupakan MVP akademik untuk localhost, bukan sistem produksi ITS. Tidak ada integrasi myITS, upload berkas CV atau rekomendasi AI. Skill Match hanya membandingkan nama skill. Penggunaan Neon memerlukan koneksi internet.
+
+---
+
+## Lampiran teknis
+
+Detail berikut melengkapi laporan tanpa mengganggu alur utama.
+
+<details>
+<summary><strong>A. Aturan bisnis backend</strong></summary>
 
 Aturan berikut diterapkan di backend, bukan hanya dengan menyembunyikan tombol di frontend.
 
@@ -243,26 +487,10 @@ Aturan berikut diterapkan di backend, bukan hanya dengan menyembunyikan tombol d
 | Lamaran baru harus valid | Bukan owner sendiri; kesempatan OPEN, belum lewat tenggat, belum penuh; referensi CV wajib |
 | Akses data pribadi | Goal dan task hanya dapat dikelola pemilik; detail tim hanya untuk owner/anggota, daftar pelamar untuk owner |
 
-### Atomic approval
+</details>
 
-Endpoint `PATCH /api/applications/:applicationId/status` menjalankan `prisma.$transaction()` dengan isolation level `Serializable`.
-
-```mermaid
-flowchart TD
-    S[Request APPROVED] --> V[Validasi owner, status, dan kuota]
-    V --> A[Update Application]
-    A --> T[Create TeamMember]
-    T --> L[Create ActivityLog]
-    L --> C[Commit jika semua berhasil]
-    V -. gagal .-> R[Rollback / tidak ada perubahan tersimpan]
-    A -. gagal .-> R
-    T -. gagal .-> R
-    L -. gagal .-> R
-```
-
-Ketiga operasi perubahan data berada dalam satu transaksi. Jika insert `TeamMember` gagal setelah status diperbarui, update status ikut dibatalkan dan tidak ada log approval baru. Jika dua approval bersaing untuk satu slot, konflik transaksi dapat dikembalikan sebagai HTTP 409 tanpa melakukan retry otomatis. Pengiriman lamaran dan pencatatan log submission juga atomik; perubahan kuota opportunity menggunakan transaksi tersendiri untuk melindungi batas anggota.
-
-## 7. REST API
+<details>
+<summary><strong>B. REST API dan parameter</strong></summary>
 
 Base URL default: `http://localhost:3000/api`. Semua endpoint di bawah memakai JWT (`Authorization: Bearer <token>`) kecuali health, register, dan login. Request body menggunakan JSON jika diperlukan.
 
@@ -299,7 +527,7 @@ Base URL default: `http://localhost:3000/api`. Semua endpoint di bawah memakai J
 | DELETE | `/goals/:goalId/tasks/:taskId` | Hapus task |
 | GET | `/dashboard` | Ringkasan dan filter kategori/status lamaran |
 
-### Daftar utama
+#### Daftar utama dan pagination
 
 `GET /api/opportunities` mendukung `q`, `category`, `skill`, `mine=true`, `sort`, `page`, dan `pageSize`. Sorting: `newest`, `oldest`, `title_asc`, `title_desc`. Default halaman 1 dengan 9 item; maksimal page size 50. Backend menerapkan filter sebelum pagination menggunakan `where`, `orderBy`, `skip`, `take`, dan `count` Prisma. Response berisi `data` dan `meta` (`page`, `pageSize`, `total`, `totalPages`).
 
@@ -309,7 +537,10 @@ Dropdown yang berasal dari data dinamis menggunakan endpoint backend (katalog sk
 
 Kode respons umum: 200 berhasil, 201 data dibuat, 204 berhasil tanpa body, 400 input tidak valid, 401 tidak terautentikasi, 403 tidak berhak, 404 tidak ditemukan, 409 konflik/aturan bisnis, 500 kesalahan server. Tidak semua endpoint memakai seluruh kode tersebut.
 
-## 8. Frontend dan dashboard
+</details>
+
+<details>
+<summary><strong>C. Frontend dan struktur repository</strong></summary>
 
 | Route | Halaman |
 | --- | --- |
@@ -324,17 +555,39 @@ Kode respons umum: 200 berhasil, 201 data dibuat, 204 berhasil tanpa body, 400 i
 
 React Router menggunakan parameter URL pada detail tim dan goal (`useParams`). Detail opportunity menggunakan modal. Komponen menerima props dan menggunakan `useState` serta `useEffect`. Request dilakukan dengan Fetch API melalui `services/api.js`. UI menampilkan loading, empty state, error, dan pesan validasi API.
 
-**Dashboard:** `GET /api/dashboard?category=...&status=...` mengambil seluruh application milik pengguna yang memenuhi filter untuk menghitung total, distribusi status, dan kategori. Recent applications adalah query terpisah yang dibatasi lima item; jumlah ini tidak membatasi agregasi. Overview utama tidak berubah karena filter laporan lamaran. Auto-refresh menggunakan interval 30 detik dengan cleanup ketika komponen unmount; manual refresh juga tersedia.
+**Penyempurnaan antarmuka:** shared CSS classes untuk hero, badge, alert, tombol, tab dan focus state; layout ringkas; background wave mengikuti tinggi halaman; panel navy dengan dekorasi lingkaran. Dynamic Navbar Initials menggunakan state dan props di `App.jsx`, sementara shortcut create menggunakan `useSearchParams` di `OpportunitiesPage.jsx`. Tidak ada endpoint atau skema database baru untuk kedua fitur ini.
 
-**Goal progress:** `round(completedTasks / totalTasks × 100)`; 0% jika belum ada task. Persentase dihitung dari task, bukan disimpan sebagai kolom terpisah.
+#### Struktur direktori utama
 
-**Skill Match:** `round(matchedSkills / uniqueRequiredSkills × 100)`. Nama dibandingkan setelah trim dan lowercase; level skill tidak dihitung. Bila tidak ada required skills, UI tidak menampilkan persentase. Bila data profil gagal dimuat, UI tidak menampilkan angka 0% yang menyesatkan. Perhitungan terjadi pada frontend dan tidak memengaruhi approval.
+```text
+frontend/
+  src/
+    components/      # Komponen UI yang digunakan kembali
+    pages/           # Halaman aplikasi
+    services/api.js  # Fetch API dan fungsi request per modul
+    styles/index.css # Shared Tailwind styles
+    App.jsx          # Routing dan state authentication
+backend/
+  prisma/
+    schema.prisma    # Model dan relasi database
+    migrations/      # Riwayat perubahan struktur database
+    seed.js          # Data awal katalog skill
+  src/
+    routes/          # Endpoint dan aturan bisnis
+    middleware/      # Autentikasi, penanganan error, async handler
+    lib/prisma.js    # Prisma Client
+    app.js           # Konfigurasi Express dan pemasangan router
+    server.js        # Menjalankan HTTP server
+```
 
-## 9. Cara menjalankan aplikasi (localhost)
+</details>
+
+<details>
+<summary><strong>D. Cara menjalankan aplikasi</strong></summary>
 
 Prasyarat: Git, Node.js 22 LTS atau 24 LTS beserta npm (lingkungan pengembangan sebelumnya menggunakan Node 24), PostgreSQL lokal atau database Neon, dan koneksi internet jika menggunakan Neon. Perintah berikut ditulis untuk PowerShell Windows.
 
-### A. Clone repository
+#### A. Clone repository
 
 ```powershell
 git clone https://github.com/t4rouuu/Final-Project-PEMWEB-PATHMATE-.git
@@ -343,7 +596,7 @@ cd Final-Project-PEMWEB-PATHMATE-
 
 Jika repository sudah ada di laptop, gunakan folder tersebut dan pastikan versi kode telah disepakati bersama anggota kelompok.
 
-### B. Backend dan database
+#### B. Backend dan database
 
 ```powershell
 cd backend
@@ -386,7 +639,7 @@ npm run dev
 
 Periksa `http://localhost:3000/api/health`; respons yang diharapkan adalah `{"status":"ok"}`. Health check ini memeriksa HTTP server, bukan seluruh koneksi dan fungsi database.
 
-### C. Frontend
+#### C. Frontend
 
 Buka terminal kedua di root repository:
 
@@ -405,75 +658,8 @@ Pemeriksaan build frontend (opsional):
 npm run build
 ```
 
-## 10. Pengujian dan bukti
-
-### 10.1 Hasil pengujian pengembangan yang tercatat
-
-Ringkasan berikut berasal dari laporan milestone pengembangan 13–15 Desember 2026. Pengujian API sebelumnya menggunakan fixture sintetis pada database pengembangan yang saat itu terisolasi; fixture dibersihkan setelah pengujian. Hasil historis ini bukan klaim bahwa seluruh skenario telah dijalankan ulang pada versi final.
-
-| ID / sumber | Skenario | Hasil tercatat |
-| --- | --- | --- |
-| M2 | Approval berhasil | Status APPROVED, anggota tim dan approval log dibuat |
-| M2 RB | Insert TeamMember gagal karena unique constraint setelah update status | HTTP 409; status tetap UNDER_REVIEW, updatedAt tidak berubah, tidak ada APPROVED log baru |
-| M2 C1–C3 | Dua approval bersamaan untuk satu slot | Dalam tiga percobaan, satu HTTP 200 dan satu 409; hanya satu anggota dan satu log approval |
-| M2 CB1–CB3 | Approval bersamaan dengan penurunan kuota 2 → 1 | Penurunan kuota berhasil dan approval 409 dalam tiga percobaan; jumlah approved tidak melampaui kuota |
-| M4 T1–T6 | Goal/task CRUD, perhitungan progres, ownership | PASS; termasuk 0%, 25%, 50%, 100%, 67% setelah task dibuka kembali; pengguna lain 403 |
-| M5 T3–T6 | Dashboard kategori/status dan semua record | Total 7 lamaran, recent 5; PENDING 2, UNDER_REVIEW 1, APPROVED 2, REJECTED 2; kategori A 4, B 3; filter terpisah/gabungan PASS |
-| M5 T11 | Dashboard setelah approval dan task selesai | Progres keseluruhan 60% → 80%; status dan jumlah tim diperbarui pada fetch berikutnya |
-| M6.2B T1–T6 | Pagination, filter, sorting | 12 opportunity dibagi 9 + 3, tanpa duplikasi pada data uji; total dan filter cocok dengan database |
-| M6.2B T11 | Duplicate application, kuota penuh, perubahan status tidak sah | HTTP 409; anggota dan approval log tidak bertambah |
-| M6.2G | Build frontend dan git diff check | PASS; Skill Match diperiksa secara statis. Custom logic tests tidak dijalankan; verifikasi browser belum tercatat |
-
-Sumber internal pengembangan: laporan/review bundle M2, `M4-review-bundle.txt`, `M5-review-bundle.txt`, `M6.2B-review-bundle.txt`, dan `M6.2G-review-bundle.txt`. Lampirkan hanya bukti yang telah diperiksa dan disanitasi dari informasi sensitif apabila ingin menyertakan laporan asli pada repository.
-
-### 10.2 Skenario wajib untuk bukti final melalui aplikasi
-
-**Status:** menunggu hasil pengujian browser versi akhir dan tangkapan layar asli. Tabel ini adalah panduan pelaksanaan, bukan hasil uji yang diklaim lulus. Gunakan akun demo dan data sintetis yang disepakati kelompok; jangan mengubah data mahasiswa lain.
-
-| ID | Langkah uji | Hasil yang diharapkan | Hasil aktual / bukti |
-| --- | --- | --- | --- |
-| U1 – alur berhasil | A membuat opportunity; B melamar dengan referensi CV; A mulai review dan approve; B membuka Tim Saya; refresh halaman | PENDING → UNDER_REVIEW → APPROVED, B menjadi anggota, kuota dan log sesuai, data tetap tersimpan | Belum dicatat |
-| U2 – positive case | Applicant lain melamar pada kesempatan terbuka; owner review dan reject; buat goal dan task lalu tandai selesai | REJECTED tanpa anggota baru; log tercatat; progres goal sesuai task | Belum dicatat |
-| U3 – negative case | Coba lamaran duplikat, atau setujui applicant kedua pada kesempatan dengan satu slot yang sudah terisi | UI menolak/menonaktifkan aksi sesuai aturan; jika request konflik dikirim, API 409; data tidak berubah | Belum dicatat |
-| U4 – dashboard | Siapkan lebih dari lima lamaran milik satu applicant; bandingkan seluruh daftar lamaran dengan total dashboard dan kategori/status terfilter; ubah status melalui owner lalu amati refresh | Total seluruh record cocok meski recent hanya lima; filter tepat; dashboard memperbarui data otomatis | Belum dicatat |
-| U5 – daftar utama | Gunakan lebih dari sembilan opportunity yang terlihat; buka halaman berikutnya, gabungkan pencarian, filter skill/kategori, dan sorting | Hasil sesuai filter, metadata total benar, tidak ada pengulangan pada dataset yang tidak berubah | Belum dicatat |
-| U6 – fitur tambahan | Atur skill profil, buka opportunity pengguna lain yang membutuhkan tiga skill (dua cocok); edit pilihan skill | Match 67%; pilihan dapat ditambah/dihapus; tidak memblokir lamaran | Belum dicatat |
-
-Untuk U4, dashboard menghitung lamaran pengguna yang sedang login, bukan seluruh lamaran masuk milik owner. Data uji dan filter harus menggunakan cakupan pengguna yang sama. Bila negative case tidak dapat dipicu melalui tombol karena UI sudah menonaktifkannya, bukti API historis dapat melengkapi screenshot UI, dengan keterangan versi pengujian.
-
-## 11. Tangkapan layar aplikasi
-
-Bagian ini perlu dilengkapi menggunakan screenshot aktual aplikasi localhost. Simpan pada `docs/screenshots/` dan tambahkan link/Markdown image setelah file tersedia. Jangan memasang gambar mockup sebagai bukti pengujian.
-
-| File yang disarankan | Isi tangkapan layar | Status |
-| --- | --- | --- |
-| `dashboard.png` | Ringkasan, filter, dan total lamaran | Belum dilampirkan |
-| `profile.png` | Profil dan katalog skill akun demo | Belum dilampirkan |
-| `discover.png` | Pencarian, filter, Skill Match, pagination | Belum dilampirkan |
-| `application-review.png` | Lamaran UNDER_REVIEW | Belum dilampirkan |
-| `team-approved.png` | Hasil APPROVED, roster, kuota, activity log | Belum dilampirkan |
-| `negative-case.png` | Aksi yang ditolak atau pesan error yang benar | Belum dilampirkan |
-| `goal-planner.png` | Goal, task, dan progres | Belum dilampirkan |
-| `dashboard-filtered.png` | Total terfilter dan daftar recent | Belum dilampirkan |
-
-Contoh sintaks setelah file benar-benar ada: `![Dashboard PATHMATE](docs/screenshots/dashboard.png)`. Gunakan akun demo, dan jangan memperlihatkan password, token JWT, connection string, atau data pribadi yang tidak diperlukan.
-
-## 12. Kesesuaian ketentuan proyek akhir
-
-| Ketentuan | Implementasi |
-| --- | --- |
-| Proses end-to-end dengan ≥4 status dan percabangan | Application → review → approved/rejected (Bagian 4) |
-| PostgreSQL + Prisma, ≥4 tabel, parent-detail, many-to-many, ERD/migration/seed | 9 tabel dan relasi eksplisit (Bagian 5) |
-| Aturan bisnis backend dan transaksi atomik dengan log/rollback | Approval, kuota, unique constraint, transaksi Serializable (Bagian 6) |
-| Express CRUD, pencarian, filter, sort, pagination, dropdown | REST API dan opsi data dinamis (Bagian 7) |
-| React, Router, Tailwind, detail parameter URL, form, Fetch, hooks, state UI | Halaman dan komponen (Bagian 8) |
-| Dashboard kategori/status dan pembaruan otomatis | Agregasi semua record sesuai filter, refresh 30 detik (Bagian 8) |
-| README, kontribusi dan bukti uji | Bagian Anggota Kelompok dan Bagian 9–11; hasil uji final dan screenshot perlu dilengkapi sebelum pengumpulan |
-
-## 13. Batasan scope
-
-PATHMATE adalah MVP akademik untuk demo localhost, bukan layanan produksi ITS. Tidak terdapat integrasi myITS, penyimpanan file CV, atau rekomendasi berbasis AI. Skill Match hanya mencerminkan kesamaan nama skill, bukan verifikasi kompetensi atau peluang diterima. Penggunaan Neon memerlukan koneksi internet. Pilihan data skill mengikuti katalog dan nilai legacy yang masih ditampilkan; belum ada pengelolaan katalog skill umum oleh pengguna.
+</details>
 
 ---
 
-Repository: [PATHMATE](https://github.com/t4rouuu/Final-Project-PEMWEB-PATHMATE-). Dokumentasi ini mengikuti implementasi pada commit `23bda062b15c9fdad3e6060da657364144932a8e` (15 Desember 2026). README di masing-masing folder yang lebih lama dapat digunakan sebagai referensi historis; gunakan README utama ini untuk alur setup dan daftar endpoint versi terintegrasi.
+Repository: [PATHMATE](https://github.com/t4rouuu/Final-Project-PEMWEB-PATHMATE-). Basis implementasi: commit `a83a109a220b0e9d6afe3483f576092c11c40c02` (15 Desember 2026). README utama ini menjadi referensi versi terintegrasi.
