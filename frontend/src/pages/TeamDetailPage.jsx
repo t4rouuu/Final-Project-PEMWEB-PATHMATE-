@@ -262,7 +262,7 @@ export default function TeamDetailPage({ token, onLogout }) {
                 </div>
                 {team.maxMembers !== null && (
                   <div className="h-2.5 overflow-hidden rounded-full bg-white/20">
-                    <div className="h-full rounded-full bg-success-container transition-all" style={{ width: `${Math.min((team.approvedCount / team.maxMembers) * 100, 100)}%` }} />
+                    <div className="progress-fill h-full rounded-full bg-success-container" style={{ width: `${Math.min((team.approvedCount / team.maxMembers) * 100, 100)}%` }} />
                   </div>
                 )}
                 <p className="font-body text-body-sm text-light-on-primary-container">Ukuran tim: {team.roster.length} orang. Pemilik tidak memakai slot.</p>

@@ -20,7 +20,7 @@ export function toDateInput(value) {
 export function ProgressBar({ progress }) {
   return (
     <div className="h-2 w-full overflow-hidden rounded-full bg-light-surface-container-high" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
-      <div className="h-full rounded-full bg-light-primary transition-all" style={{ width: `${progress}%` }} />
+      <div className="progress-fill h-full rounded-full bg-light-primary" style={{ width: `${progress}%` }} />
     </div>
   )
 }
@@ -147,7 +147,7 @@ function GoalFormModal({ token, goal, options, onClose, onSaved, onLogout }) {
 
 function GoalCard({ goal, onEdit, onDelete, deleting }) {
   return (
-    <article className="card group flex flex-col transition-all duration-150 hover:-translate-y-0.5 hover:shadow-lg">
+    <article className="card card-interactive group flex flex-col">
       <header className="flex items-start justify-between gap-3 border-b border-light-surface-container-high bg-light-surface-container-low px-5 py-4">
         <div className="flex min-w-0 items-start gap-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-light-secondary-container text-light-primary">
@@ -291,7 +291,7 @@ export default function GoalsPage({ token, onLogout }) {
                 <span className="font-mono tabular-nums">{completedTasks}/{totalTasks} tugas · {completionRate}%</span>
               </div>
               <div className="h-2.5 overflow-hidden rounded-full bg-white/20">
-                <div className="h-full rounded-full bg-success-container transition-all" style={{ width: `${completionRate}%` }} />
+                <div className="progress-fill h-full rounded-full bg-success-container" style={{ width: `${completionRate}%` }} />
               </div>
             </div>
           </div>

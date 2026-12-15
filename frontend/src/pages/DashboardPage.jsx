@@ -119,7 +119,7 @@ function ApplicationReport({ report, options, filters, onFilterChange, onReset }
           </div>
           <div className="flex h-2 w-full overflow-hidden rounded-full bg-light-surface-container-high" aria-hidden="true">
             {options.statuses.map((status) =>
-              byStatus[status] ? <div key={status} className={statusBarClasses[status]} style={{ width: `${percent(byStatus[status], total)}%` }} /> : null,
+              byStatus[status] ? <div key={status} className={`progress-fill ${statusBarClasses[status]}`} style={{ width: `${percent(byStatus[status], total)}%` }} /> : null,
             )}
           </div>
           <ul className="flex flex-col gap-2">
@@ -148,7 +148,7 @@ function ApplicationReport({ report, options, filters, onFilterChange, onReset }
                     <span className="tabular-nums text-light-on-surface-variant">{item.count}</span>
                   </div>
                   <div className="h-2 w-full overflow-hidden rounded-full bg-light-surface-container-high">
-                    <div className="h-full rounded-full bg-light-primary" style={{ width: `${(item.count / maxCategory) * 100}%` }} />
+                    <div className="progress-fill h-full rounded-full bg-light-primary" style={{ width: `${(item.count / maxCategory) * 100}%` }} />
                   </div>
                 </li>
               ))}

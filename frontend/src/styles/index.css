@@ -60,6 +60,8 @@ textarea {
   }
   .page-container {
     @apply relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col gap-8 px-6 py-8;
+    /* Muncul halus satu kali saat halaman dibuka (tidak diulang saat data dimuat ulang). */
+    animation: fade-in 200ms ease-out;
   }
   .page-header {
     @apply flex flex-wrap items-end justify-between gap-4;
@@ -99,15 +101,45 @@ textarea {
     @apply rounded-md border border-dashed border-light-outline-variant bg-white px-6 py-10 text-center font-body text-body-md text-light-on-surface-variant;
   }
   .loading-text {
-    @apply py-12 text-center font-body text-body-md text-light-on-surface-variant;
+    @apply flex items-center justify-center gap-3 py-12 text-center font-body text-body-md text-light-on-surface-variant;
   }
+  /* Indikator putar kecil di depan teks "Memuat..." (murni CSS, tanpa state tambahan). */
+  .loading-text::before {
+    content: '';
+    @apply h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-light-primary border-t-transparent;
+  }
+  /*
+   * Kartu yang bisa diklik/berisi aksi (kesempatan, tim, goal).
+   * Jangan dipakai untuk kartu informasi statis.
+   */
+  .card-interactive {
+    transition: transform 200ms ease-out, box-shadow 200ms ease-out, border-color 200ms ease-out;
+  }
+  /* Efek hover hanya untuk perangkat yang punya hover (bukan layar sentuh). */
+  @media (hover: hover) {
+    .card-interactive:hover {
+      border-color: theme('colors.light-surface-wave');
+      box-shadow: theme('boxShadow.md');
+    }
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .card-interactive:hover {
+      transform: translateY(-2px);
+    }
+  }
+
+  /* Isi progress bar: lebarnya bergeser halus saat nilai progres berubah. */
+  .progress-fill {
+    transition: width 300ms ease-out;
+  }
+
   .chip {
     @apply inline-flex items-center rounded-full bg-light-surface-container px-2.5 py-0.5 font-label text-label-md font-semibold text-light-on-surface-variant;
   }
 
   /* Tombol: primary (utama), secondary (outline), danger (hapus/tolak), link */
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 font-label text-label-lg font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 font-label text-label-lg font-semibold transition-[color,background-color,border-color,box-shadow,transform] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 motion-safe:active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
   }
   .btn-primary {
     @apply btn bg-light-primary text-white hover:bg-light-primary-container;
@@ -133,7 +165,7 @@ textarea {
     @apply flex flex-col gap-1.5 font-label text-label-lg font-medium text-light-on-surface;
   }
   .form-input {
-    @apply w-full rounded-sm border border-light-outline-variant bg-light-surface-container-low px-3.5 py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant/60 focus:border-light-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-light-secondary-container;
+    @apply w-full rounded-sm border border-light-outline-variant bg-light-surface-container-low px-3.5 py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant/60 transition-[border-color,background-color,box-shadow] duration-150 ease-out focus:border-light-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-light-secondary-container;
   }
   .form-error {
     @apply font-body text-body-sm font-semibold text-light-error;
@@ -145,11 +177,51 @@ textarea {
   /* Modal: z-30 sehingga selalu berada di atas Navbar (z-20) */
   .modal-backdrop {
     @apply fixed inset-0 z-30 flex items-center justify-center overflow-y-auto bg-ink/50 p-4;
+    animation: fade-in 150ms ease-out;
   }
   .modal-panel {
     @apply my-auto max-h-[92vh] w-full overflow-y-auto rounded-md bg-white p-6 shadow-xl sm:p-8;
+    animation: modal-in 180ms ease-out;
+  }
+  /* Untuk panel modal yang tidak memakai .modal-panel (mis. ApplicantReviewModal). */
+  .modal-in {
+    animation: modal-in 180ms ease-out;
+  }
+  /* Untuk elemen kecil yang cukup muncul pelan (mis. menu mobile). */
+  .fade-in {
+    animation: fade-in 150ms ease-out;
   }
   .modal-close {
-    @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-light-on-surface-variant transition-colors duration-150 hover:bg-light-surface-container-low disabled:opacity-50;
+    @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-light-on-surface-variant transition-colors duration-150 hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary disabled:opacity-50;
+  }
+}
+
+/*
+ * Animasi PATHMATE: hanya opacity dan transform supaya ringan.
+ * Tidak ada animasi yang berjalan terus-menerus selain indikator loading.
+ */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes modal-in {
+  from { opacity: 0; transform: scale(0.98); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* Hormati pengaturan "kurangi gerakan" di sistem operasi pengguna. */
+@media (prefers-reduced-motion: reduce) {
+  .page-container,
+  .modal-backdrop,
+  .modal-panel,
+  .modal-in,
+  .fade-in {
+    animation: none;
+  }
+  .progress-fill {
+    transition: none;
+  }
+  .loading-text::before {
+    animation-duration: 1.5s;
   }
 }

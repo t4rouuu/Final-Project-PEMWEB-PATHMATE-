@@ -17,7 +17,7 @@ function formatDate(value) {
 
 function TeamCard({ team }) {
   return (
-    <article className="card group flex flex-col transition-all duration-150 hover:-translate-y-0.5 hover:shadow-lg">
+    <article className="card card-interactive group flex flex-col">
       <header className="flex items-center justify-between gap-3 border-b border-light-surface-container-high bg-light-surface-container-low px-5 py-4">
         <div className="flex min-w-0 items-center gap-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-light-secondary-container text-light-primary">
@@ -53,7 +53,7 @@ function TeamCard({ team }) {
           </div>
           {team.maxMembers !== null && (
             <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-light-surface-container-high">
-              <div className={`h-full rounded-full ${team.isFull ? 'bg-light-error' : 'bg-light-primary'}`} style={{ width: `${Math.min((team.approvedCount / team.maxMembers) * 100, 100)}%` }} />
+              <div className={`progress-fill h-full rounded-full ${team.isFull ? 'bg-light-error' : 'bg-light-primary'}`} style={{ width: `${Math.min((team.approvedCount / team.maxMembers) * 100, 100)}%` }} />
             </div>
           )}
         </div>

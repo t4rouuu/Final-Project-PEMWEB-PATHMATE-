@@ -4,7 +4,7 @@ import Alert from '../components/Alert.jsx'
 import AppFooter from '../components/AppFooter.jsx'
 import Navbar from '../components/Navbar.jsx'
 import ApplicationStatusBadge, { applicationStatusLabels } from '../components/ApplicationStatusBadge.jsx'
-import { opportunityApi } from '../services/api.js'
+import { opportunityApi, profileApi } from '../services/api.js'
 
 const inputClass = 'form-input'
 const buttonClass = 'btn-primary'
@@ -14,11 +14,12 @@ const sortChoices = [
   ['title_asc', 'Judul A–Z'],
   ['title_desc', 'Judul Z–A'],
 ]
+const MAX_REQUIRED_SKILLS = 20
 const emptyForm = {
   title: '',
   description: '',
   category: '',
-  requiredSkills: '',
+  requiredSkills: [],
   location: '',
   deadline: '',
   maxMembers: '',
@@ -30,13 +31,183 @@ function formatDate(value) {
   return new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium' }).format(new Date(value))
 }
 
-function OpportunityForm({ initial, onClose, onSave }) {
+// Gabungkan beberapa daftar nama skill: tanpa duplikat, kosong dibuang, urut abjad.
+function mergeSkillNames(...lists) {
+  return [...new Set(lists.flat().filter(Boolean))].sort((a, b) => a.localeCompare(b, 'id'))
+}
+
+// Nama skill dibandingkan tanpa beda huruf besar/kecil dan tanpa spasi di tepi.
+function normalizeSkill(name) {
+  return String(name).trim().toLowerCase()
+}
+
+/*
+ * Hitung kesesuaian skill pengguna dengan skill yang dibutuhkan (level skill tidak dihitung).
+ * Skill yang dibutuhkan dengan nama sama (beda huruf besar/kecil) dihitung satu kali.
+ * percentage bernilai null jika kesempatan tidak membutuhkan skill apa pun.
+ */
+function calculateSkillMatch(requiredSkills, userSkills) {
+  const owned = new Set(userSkills.map(normalizeSkill))
+  const seen = new Set()
+  const required = []
+  for (const name of requiredSkills) {
+    const key = normalizeSkill(name)
+    if (!key || seen.has(key)) continue
+    seen.add(key)
+    required.push(name.trim())
+  }
+  const matched = required.filter((name) => owned.has(normalizeSkill(name)))
+  const missing = required.filter((name) => !owned.has(normalizeSkill(name)))
+  return {
+    matched,
+    missing,
+    requiredCount: required.length,
+    percentage: required.length ? Math.round((matched.length / required.length) * 100) : null,
+  }
+}
+
+// Ringkasan kesesuaian skill pada kartu Discover.
+function SkillMatchSummary({ requiredSkills, mySkills }) {
+  const match = mySkills.status === 'ready' ? calculateSkillMatch(requiredSkills, mySkills.names) : null
+  let text = 'Memuat kesesuaian skill...'
+  if (mySkills.status === 'error') text = 'Kesesuaian skill tidak tersedia'
+  else if (match && !match.requiredCount) text = 'Tidak ada persyaratan skill'
+  else if (match) text = `${match.matched.length} dari ${match.requiredCount} skill sesuai`
+  const hasPercentage = match && match.percentage !== null
+
+  return (
+    <div className="mt-3 rounded-md border border-light-surface-container-high bg-light-surface-container-low p-3">
+      <div className="flex items-center justify-between gap-3">
+        <p className="font-label text-label-md font-semibold text-light-on-surface">Kesesuaian skill</p>
+        {hasPercentage && <span className="font-label text-label-md font-semibold tabular-nums text-light-primary">{match.percentage}%</span>}
+      </div>
+      {hasPercentage && (
+        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-light-surface-container-high">
+          <div className="progress-fill h-full rounded-full bg-light-primary" style={{ width: `${match.percentage}%` }} />
+        </div>
+      )}
+      <p className="mt-1.5 font-body text-body-sm text-light-on-surface-variant">{text}</p>
+    </div>
+  )
+}
+
+/*
+ * Daftar skill yang dibutuhkan pada modal detail.
+ * Jika showMatch aktif (bukan kesempatan milik sendiri), skill yang sudah dimiliki diberi tanda centang.
+ */
+function RequiredSkillsDetail({ requiredSkills, mySkills, showMatch }) {
+  const match = showMatch && mySkills.status === 'ready' ? calculateSkillMatch(requiredSkills, mySkills.names) : null
+  const matchedKeys = new Set(match ? match.matched.map(normalizeSkill) : [])
+
+  return (
+    <>
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-2">
+        <h3 className="font-body text-body-md font-semibold">Skill yang dibutuhkan</h3>
+        {match && match.percentage !== null && (
+          <span className="chip bg-light-secondary-container text-light-primary">
+            Kesesuaian skill {match.percentage}% · {match.matched.length} dari {match.requiredCount} sesuai
+          </span>
+        )}
+      </div>
+      {showMatch && mySkills.status === 'loading' && requiredSkills.length > 0 && <p className="mt-1 meta-text">Memuat kesesuaian skill...</p>}
+      {showMatch && mySkills.status === 'error' && requiredSkills.length > 0 && <p className="mt-1 meta-text">Kesesuaian skill tidak tersedia</p>}
+      <div className="mt-2 flex flex-wrap gap-2">
+        {requiredSkills.length ? (
+          requiredSkills.map((skill) => {
+            if (!match) return <span key={skill} className="chip">{skill}</span>
+            const owned = matchedKeys.has(normalizeSkill(skill))
+            return (
+              <span key={skill} className={`chip gap-1 ${owned ? 'bg-success-container text-on-success-container' : ''}`}>
+                <span className={`material-symbols-outlined text-[14px] ${owned ? 'text-success' : ''}`} aria-hidden="true">
+                  {owned ? 'check_circle' : 'radio_button_unchecked'}
+                </span>
+                {skill}
+                <span className="sr-only">{owned ? '(sudah dimiliki)' : '(belum dimiliki)'}</span>
+              </span>
+            )
+          })
+        ) : (
+          <span className="font-body text-body-md text-light-on-surface-variant">Tidak ada persyaratan skill</span>
+        )}
+      </div>
+    </>
+  )
+}
+
+/*
+ * Pemilih skill untuk form kesempatan.
+ * Pilihan diambil dari katalog skill; skill yang dipilih tampil sebagai chip yang bisa dihapus.
+ * Skill lama yang tidak ada di katalog tetap ditampilkan sampai pengguna menghapusnya.
+ */
+function SkillPicker({ value, onChange, catalog, catalogStatus, onRetry, error }) {
+  const available = catalog.filter((name) => !value.includes(name))
+  const isFull = value.length >= MAX_REQUIRED_SKILLS
+
+  function addSkill(name) {
+    if (!name || value.includes(name) || isFull) return
+    onChange([...value, name])
+  }
+
+  function removeSkill(name) {
+    onChange(value.filter((item) => item !== name))
+  }
+
+  let placeholder = 'Pilih skill...'
+  if (catalogStatus === 'loading') placeholder = 'Memuat daftar skill...'
+  else if (catalogStatus === 'error') placeholder = 'Daftar skill gagal dimuat'
+  else if (!catalog.length) placeholder = 'Katalog skill masih kosong'
+  else if (isFull) placeholder = `Maksimal ${MAX_REQUIRED_SKILLS} skill`
+  else if (!available.length) placeholder = 'Semua skill sudah dipilih'
+
+  return (
+    <div className="form-label">
+      <label htmlFor="requiredSkills">Skill yang dibutuhkan (opsional)</label>
+      <select
+        id="requiredSkills"
+        className={inputClass}
+        value=""
+        disabled={catalogStatus !== 'ready' || isFull || !available.length}
+        onChange={(event) => addSkill(event.target.value)}
+      >
+        <option value="">{placeholder}</option>
+        {available.map((name) => <option key={name} value={name}>{name}</option>)}
+      </select>
+      {catalogStatus === 'error' && (
+        <span className="form-error">
+          Daftar skill gagal dimuat.{' '}
+          <button type="button" onClick={onRetry} className="btn-link text-body-sm">Coba lagi</button>
+        </span>
+      )}
+      {value.length > 0 && (
+        <ul className="flex flex-wrap gap-2" aria-label="Skill yang dipilih">
+          {value.map((name) => (
+            <li key={name} className="chip gap-1 pr-1">
+              {name}
+              <button
+                type="button"
+                onClick={() => removeSkill(name)}
+                className="flex h-5 w-5 items-center justify-center rounded-full transition-colors duration-150 hover:bg-light-surface-container-high"
+                aria-label={`Hapus skill ${name}`}
+              >
+                ×
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <span className="meta-text font-normal">{value.length}/{MAX_REQUIRED_SKILLS} skill dipilih</span>
+      {error && <span className="form-error">{error.join(' ')}</span>}
+    </div>
+  )
+}
+
+function OpportunityForm({ initial, onClose, onSave, skillCatalog, skillCatalogStatus, onRetrySkills }) {
   const [form, setForm] = useState(() =>
     initial
       ? {
           ...emptyForm,
           ...initial,
-          requiredSkills: initial.requiredSkills.join(', '),
+          requiredSkills: [...(initial.requiredSkills || [])],
           deadline: initial.deadline ? new Date(initial.deadline).toISOString().slice(0, 10) : '',
           maxMembers: initial.maxMembers ?? '',
         }
@@ -53,10 +224,7 @@ function OpportunityForm({ initial, onClose, onSave }) {
     setSaving(true)
     const payload = {
       ...form,
-      requiredSkills: form.requiredSkills
-        .split(',')
-        .map((skill) => skill.trim())
-        .filter(Boolean),
+      requiredSkills: form.requiredSkills,
       deadline: form.deadline || null,
       maxMembers: form.maxMembers === '' ? null : Number(form.maxMembers),
     }
@@ -119,7 +287,14 @@ function OpportunityForm({ initial, onClose, onSave }) {
           {field('location', 'Lokasi (opsional)', { maxLength: 160 })}
         </div>
         {field('description', 'Deskripsi', { required: true, multiline: true, maxLength: 5000 })}
-        {field('requiredSkills', 'Skill yang dibutuhkan (pisahkan dengan koma)')}
+        <SkillPicker
+          value={form.requiredSkills}
+          onChange={(requiredSkills) => setForm((current) => ({ ...current, requiredSkills }))}
+          catalog={skillCatalog}
+          catalogStatus={skillCatalogStatus}
+          onRetry={onRetrySkills}
+          error={fieldErrors.requiredSkills}
+        />
         <div className="grid gap-4 sm:grid-cols-2">
           {field('deadline', 'Tenggat (opsional)', { type: 'date' })}
           {field('maxMembers', 'Maksimal anggota (opsional)', { type: 'number', min: 1, max: 100 })}
@@ -170,6 +345,11 @@ export default function OpportunitiesPage({ token, onLogout }) {
   const [page, setPage] = useState(1)
   const [pagination, setPagination] = useState(null)
   const [categories, setCategories] = useState([])
+  // Katalog skill dimuat sekali dan dipakai bersama oleh filter Discover dan form kesempatan.
+  const [skillCatalog, setSkillCatalog] = useState([])
+  const [skillCatalogStatus, setSkillCatalogStatus] = useState('loading')
+  // Profil pengguna (id + nama skill) dimuat sekali untuk indikator kesesuaian skill di semua kartu dan detail.
+  const [mySkills, setMySkills] = useState({ status: 'loading', userId: null, names: [] })
   // Nomor permintaan terakhir: respons lama (misalnya dari halaman sebelumnya) diabaikan.
   const latestRequest = useRef(0)
 
@@ -217,9 +397,49 @@ export default function OpportunitiesPage({ token, onLogout }) {
     loadCurrentTab()
   }, [tab, token, appliedFilters, sort, page])
 
+  async function loadSkillCatalog() {
+    setSkillCatalogStatus('loading')
+    try {
+      const result = await profileApi.getSkills(token)
+      setSkillCatalog(mergeSkillNames((result.data || []).map((item) => item.name)))
+      setSkillCatalogStatus('ready')
+    } catch {
+      setSkillCatalogStatus('error')
+    }
+  }
+
   useEffect(() => {
     loadCategories()
   }, [token])
+
+  useEffect(() => {
+    loadSkillCatalog()
+  }, [token])
+
+  useEffect(() => {
+    let active = true
+    setMySkills({ status: 'loading', userId: null, names: [] })
+    profileApi
+      .get(token)
+      .then((result) => {
+        if (!active) return
+        const user = result.data || {}
+        setMySkills({ status: 'ready', userId: user.id, names: (user.skills || []).map((item) => item.name) })
+      })
+      .catch(() => {
+        if (active) setMySkills({ status: 'error', userId: null, names: [] })
+      })
+    return () => {
+      active = false
+    }
+  }, [token])
+
+  // Pilihan filter skill: katalog + skill lama yang tampil di hasil + skill yang sedang dipilih.
+  const skillFilterOptions = mergeSkillNames(
+    skillCatalog,
+    tab === 'discover' ? opportunities.flatMap((item) => item.requiredSkills || []) : [],
+    [skill, appliedFilters.skill],
+  )
 
   async function openDetails(opportunityId) {
     setError('')
@@ -290,7 +510,7 @@ export default function OpportunitiesPage({ token, onLogout }) {
 
   function submitFilters(event) {
     event.preventDefault()
-    setAppliedFilters({ q: search.trim(), category, skill: skill.trim() })
+    setAppliedFilters({ q: search.trim(), category, skill })
     setPage(1)
   }
 
@@ -387,7 +607,10 @@ export default function OpportunitiesPage({ token, onLogout }) {
               </label>
               <label className="form-label lg:col-span-2" htmlFor="opportunity-skill">
                 Skill
-                <input id="opportunity-skill" className={`${inputClass} rounded-full`} placeholder="Contoh: React" value={skill} onChange={(event) => setSkill(event.target.value)} />
+                <select id="opportunity-skill" className={`${inputClass} rounded-full`} value={skill} onChange={(event) => setSkill(event.target.value)}>
+                  <option value="">Semua skill</option>
+                  {skillFilterOptions.map((name) => <option key={name} value={name}>{name}</option>)}
+                </select>
               </label>
               <button className={`${buttonClass} lg:col-span-2`} type="submit">Cari</button>
             </form>
@@ -423,7 +646,7 @@ export default function OpportunitiesPage({ token, onLogout }) {
           applications.length ? (
             <div className="grid gap-4 md:grid-cols-2">
               {applications.map((application) => (
-                <article key={application.id} className="card group flex flex-col transition-shadow duration-150 hover:shadow-md">
+                <article key={application.id} className="card card-interactive group flex flex-col">
                   <header className="flex items-center justify-between gap-3 border-b border-light-surface-container-high bg-light-surface-container-low px-5 py-4">
                     <div className="flex min-w-0 items-center gap-3">
                       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-light-secondary-container text-light-primary">
@@ -465,7 +688,7 @@ export default function OpportunitiesPage({ token, onLogout }) {
           <>
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {opportunities.map((opportunity) => (
-              <article key={opportunity.id} className="card flex h-full flex-col p-5 transition-shadow duration-150 hover:shadow-md">
+              <article key={opportunity.id} className="card card-interactive flex h-full flex-col p-5">
                 <div className="-mx-5 -mt-5 mb-3 flex items-center justify-between gap-3 bg-light-primary-container px-5 py-3 text-white">
                   <h2 className="line-clamp-2 font-headline text-title-lg text-white">{opportunity.title}</h2>
                   {tab === 'mine' && (
@@ -500,12 +723,15 @@ export default function OpportunitiesPage({ token, onLogout }) {
                     {opportunity.maxMembers !== null && (
                       <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-light-surface-container-high">
                         <div
-                          className={`h-full rounded-full transition-all ${opportunity.isFull ? 'bg-light-error' : 'bg-light-primary'}`}
+                          className={`progress-fill h-full rounded-full ${opportunity.isFull ? 'bg-light-error' : 'bg-light-primary'}`}
                           style={{ width: `${Math.min((opportunity.approvedCount / opportunity.maxMembers) * 100, 100)}%` }}
                         />
                       </div>
                     )}
                 </div>
+                {tab === 'discover' && opportunity.owner.id !== mySkills.userId && (
+                  <SkillMatchSummary requiredSkills={opportunity.requiredSkills || []} mySkills={mySkills} />
+                )}
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-light-on-surface-variant">
                     <span className="inline-flex items-center gap-1.5 font-body text-body-sm">
                       <span className="material-symbols-outlined text-base" aria-hidden="true">person</span>
@@ -552,13 +778,16 @@ export default function OpportunitiesPage({ token, onLogout }) {
           initial={formOpportunity}
           onClose={() => setFormOpportunity(undefined)}
           onSave={saveOpportunity}
+          skillCatalog={skillCatalog}
+          skillCatalogStatus={skillCatalogStatus}
+          onRetrySkills={loadSkillCatalog}
         />
       )}
 
       {detailLoading && <div className="modal-backdrop"><p className="card px-6 py-4 font-body text-body-md font-semibold">Memuat detail...</p></div>}
 
       {selected && !detailLoading && (
-        <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelected(null) }}>
+        <div className="modal-backdrop animate-none" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelected(null) }}>
           <section className="modal-panel max-w-5xl overflow-hidden p-0" role="dialog" aria-modal="true" aria-labelledby="opportunity-detail-title">
             {detailError && <div className="px-6 pt-6"><Alert>{detailError}</Alert></div>}
             <header className="relative overflow-hidden bg-light-primary-container p-6 text-white sm:p-8">
@@ -590,10 +819,7 @@ export default function OpportunitiesPage({ token, onLogout }) {
             </div>
             <h3 className="mt-6 font-body text-body-md font-semibold">Tentang kesempatan</h3>
             <p className="mt-2 whitespace-pre-wrap font-body text-body-md leading-7 text-light-on-surface">{selected.description}</p>
-            <h3 className="mt-6 font-body text-body-md font-semibold">Skill yang dibutuhkan</h3>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {selected.requiredSkills.length ? selected.requiredSkills.map((skill) => <span key={skill} className="chip">{skill}</span>) : <span className="font-body text-body-md text-light-on-surface-variant">Belum ada skill khusus.</span>}
-            </div>
+            <RequiredSkillsDetail requiredSkills={selected.requiredSkills || []} mySkills={mySkills} showMatch={!selected.isOwner} />
 
             {selected.isOwner ? (
               <section className="mt-7 border-t border-light-surface-container-high pt-5">

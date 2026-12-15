@@ -56,7 +56,7 @@ export default function ApplicantReviewModal({ application, isFull, pending, err
       }}
     >
       <section
-        className="my-auto flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-md bg-white shadow-xl"
+        className="modal-in my-auto flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-md bg-white shadow-xl"
         role="dialog"
         aria-modal="true"
         aria-labelledby="applicant-review-title"

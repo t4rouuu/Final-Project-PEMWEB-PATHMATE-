@@ -93,7 +93,7 @@ export default function Navbar({ onLogout }) {
       </div>
 
       {menuOpen && (
-        <nav id="mobile-menu" aria-label="Navigasi utama (mobile)" className="border-t border-light-surface-container-high bg-white px-5 py-3 sm:px-8 md:hidden">
+        <nav id="mobile-menu" aria-label="Navigasi utama (mobile)" className="fade-in border-t border-light-surface-container-high bg-white px-5 py-3 sm:px-8 md:hidden">
           <div className="flex flex-col gap-1">
             {navItems.map((item) => (
               <NavLink key={item.to} to={item.to} onClick={closeMenu} className={linkClass}>
@@ -101,11 +101,11 @@ export default function Navbar({ onLogout }) {
                 {item.label}
               </NavLink>
             ))}
-              <Link to="/profile" onClick={closeMenu} className="flex items-center gap-2 rounded-full px-3.5 py-2 font-label text-label-lg text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface">
+              <Link to="/profile" onClick={closeMenu} className="flex items-center gap-2 rounded-full px-3.5 py-2 font-label text-label-lg text-light-on-surface-variant transition-colors duration-150 hover:bg-light-surface-container-low hover:text-light-on-surface">
                 <Icon name="person" />
                 Profil
               </Link>
-              <Link to="/opportunities" onClick={closeMenu} className="mt-1 flex items-center justify-center gap-2 rounded-full bg-ink px-4 py-2 font-label text-label-lg text-on-ink hover:bg-light-primary">
+              <Link to="/opportunities" onClick={closeMenu} className="mt-1 flex items-center justify-center gap-2 rounded-full bg-ink px-4 py-2 font-label text-label-lg text-on-ink transition-colors duration-150 hover:bg-light-primary">
                 <Icon name="add" />
                 Buat kesempatan
               </Link>
