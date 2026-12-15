@@ -27,6 +27,12 @@ textarea {
   font: inherit;
 }
 
+/* Indikator fokus keyboard yang sama untuk semua kontrol (tombol .btn memakai ring sendiri). */
+:where(a, button, select, input, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid #003366;
+  outline-offset: 2px;
+}
+
 .material-symbols-outlined {
   display: inline-block;
   width: 1em;
@@ -50,19 +56,70 @@ textarea {
   .page-shell {
     @apply relative flex min-h-screen flex-col overflow-clip bg-light-surface font-body text-light-on-surface;
   }
+  /* Gelombang latar mengikuti tinggi halaman: dari bawah navbar sampai bawah halaman (min. 980px seperti semula). */
   .page-shell::before {
     content: '';
     position: absolute;
-    inset: 4rem 0 auto;
-    height: 980px;
+    inset: 4rem 0 0;
+    min-height: 980px;
     pointer-events: none;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 980' preserveAspectRatio='none'%3E%3Cpath d='M-120 200 C160 40 320 460 580 300 C820 150 960 620 1240 340 C1380 200 1480 90 1560 140' fill='none' stroke='%23A3C6FF' stroke-width='190' stroke-linecap='round'/%3E%3Ccircle cx='1320' cy='760' r='240' fill='%23A3C6FF' fill-opacity='.65'/%3E%3Ccircle cx='110' cy='860' r='180' fill='%23A3C6FF' fill-opacity='.45'/%3E%3C/svg%3E") top center / 100% 980px no-repeat;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 980' preserveAspectRatio='none'%3E%3Cpath d='M-120 200 C160 40 320 460 580 300 C820 150 960 620 1240 340 C1380 200 1480 90 1560 140' fill='none' stroke='%23A3C6FF' stroke-width='190' stroke-linecap='round'/%3E%3Ccircle cx='1320' cy='760' r='240' fill='%23A3C6FF' fill-opacity='.65'/%3E%3Ccircle cx='110' cy='860' r='180' fill='%23A3C6FF' fill-opacity='.45'/%3E%3C/svg%3E") top center / 100% 100% no-repeat;
   }
   .page-container {
-    @apply relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col gap-8 px-6 py-8;
+    @apply relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-6 py-8;
     /* Muncul halus satu kali saat halaman dibuka (tidak diulang saat data dimuat ulang). */
     animation: fade-in 200ms ease-out;
   }
+  /*
+   * Header halaman yang ringkas (dipakai di semua halaman utama):
+   * .page-hero-main = judul dan deskripsi (putih), .page-hero-side = ringkasan angka (navy).
+   */
+  .page-hero {
+    @apply grid items-stretch gap-4 lg:grid-cols-12;
+  }
+  .page-hero-main {
+    @apply flex flex-col justify-center gap-3 rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-6 shadow-sm lg:col-span-8;
+  }
+  .page-hero-side {
+    @apply relative flex flex-col justify-between gap-4 overflow-hidden rounded-xl bg-light-primary p-6 text-white shadow-sm lg:col-span-4;
+  }
+  /* Dekorasi lingkaran tipis di pojok kanan bawah panel navy (terpotong rapi oleh sudut panel). */
+  .page-hero-side::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 280 280'%3E%3Ccircle cx='150' cy='150' r='128' fill='%23A3C6FF' fill-opacity='0.14'/%3E%3Ccircle cx='88' cy='104' r='80' fill='%23FFFFFF' fill-opacity='0.07'/%3E%3Ccircle cx='170' cy='120' r='104' fill='none' stroke='%23A3C6FF' stroke-opacity='0.28' stroke-width='2'/%3E%3C/svg%3E") right -90px bottom -110px / 280px 280px no-repeat;
+  }
+  .page-hero-side > * {
+    position: relative;
+  }
+  /* Outline fokus putih di panel navy (outline navy tidak terlihat di atas navy). */
+  .page-hero-side :focus-visible {
+    outline-color: #fff;
+  }
+  .hero-eyebrow {
+    @apply font-label text-label-md font-bold uppercase tracking-[0.14em] text-light-primary;
+  }
+  .hero-title {
+    @apply font-headline text-headline-lg text-light-on-surface;
+  }
+  .hero-text {
+    @apply max-w-2xl font-body text-body-md text-light-on-surface-variant;
+  }
+  .hero-side-label {
+    @apply font-label text-label-md font-bold uppercase tracking-[0.14em] text-light-on-primary-container;
+  }
+  .hero-side-text {
+    @apply font-body text-body-sm text-light-on-primary-container;
+  }
+  .hero-stat {
+    @apply font-headline text-headline-lg tabular-nums text-white;
+  }
+  .hero-tile {
+    @apply rounded-md bg-white/10 p-3;
+  }
+
   .page-header {
     @apply flex flex-wrap items-end justify-between gap-4;
   }
@@ -87,7 +144,7 @@ textarea {
     @apply font-body text-body-sm text-light-on-surface-variant;
   }
   .back-link {
-    @apply self-start font-label text-label-lg font-semibold text-light-primary hover:underline;
+    @apply inline-flex min-h-[44px] items-center self-start rounded-sm font-label text-label-lg font-semibold text-light-primary hover:underline;
   }
 
   /* Kartu */
@@ -133,13 +190,64 @@ textarea {
     transition: width 300ms ease-out;
   }
 
+  /* Badge status: warna diambil dari token semantik (bukan warna Tailwind bawaan). */
+  .badge {
+    @apply inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-2.5 py-0.5 font-label text-label-md font-semibold;
+  }
+  .badge-neutral {
+    @apply badge bg-light-surface-container text-light-on-surface-variant;
+  }
+  .badge-info {
+    @apply badge bg-light-secondary-container text-light-on-secondary-container;
+  }
+  .badge-success {
+    @apply badge bg-success-container text-on-success-container;
+  }
+  .badge-warning {
+    @apply badge bg-warning-container text-on-warning-container;
+  }
+  .badge-danger {
+    @apply badge bg-light-error-container text-light-on-error-container;
+  }
+  .badge-primary {
+    @apply badge bg-light-primary text-white;
+  }
+
+  /* Pesan: error, berhasil, peringatan, dan informasi. */
+  .alert {
+    @apply rounded-sm border px-3.5 py-2.5 font-body text-body-md;
+  }
+  .alert-error {
+    @apply alert border-light-error-container bg-light-error-container text-light-on-error-container;
+  }
+  .alert-success {
+    @apply alert border-success-container bg-success-container text-on-success-container;
+  }
+  .alert-warning {
+    @apply alert border-warning-container bg-warning-container text-on-warning-container;
+  }
+  .alert-info {
+    @apply alert border-light-secondary-container bg-light-secondary-container text-light-on-secondary-container;
+  }
+
+  /* Navigasi tab bersegmen (halaman Kesempatan): wadah putih, tab aktif navy seperti menu Navbar. */
+  .tab-bar {
+    @apply flex w-full gap-1 rounded-2xl border border-light-outline-variant bg-white p-1 shadow-sm sm:w-fit sm:self-start sm:rounded-full;
+  }
+  .tab {
+    @apply flex min-h-[44px] flex-1 items-center justify-center rounded-xl px-3 py-2 text-center font-label text-label-lg font-semibold leading-tight text-light-on-surface-variant transition-colors duration-150 hover:bg-light-surface-container-low hover:text-light-on-surface sm:flex-none sm:rounded-full sm:px-5;
+  }
+  .tab-active {
+    @apply bg-light-primary text-light-on-primary hover:bg-light-primary hover:text-light-on-primary;
+  }
+
   .chip {
     @apply inline-flex items-center rounded-full bg-light-surface-container px-2.5 py-0.5 font-label text-label-md font-semibold text-light-on-surface-variant;
   }
 
   /* Tombol: primary (utama), secondary (outline), danger (hapus/tolak), link */
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 font-label text-label-lg font-semibold transition-[color,background-color,border-color,box-shadow,transform] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 motion-safe:active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-4 py-2 font-label text-label-lg font-semibold transition-[color,background-color,border-color,box-shadow,transform] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 motion-safe:active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
   }
   .btn-primary {
     @apply btn bg-light-primary text-white hover:bg-light-primary-container;
@@ -151,13 +259,13 @@ textarea {
     @apply btn border border-light-error-container bg-white text-light-error hover:bg-light-error-container;
   }
   .btn-sm {
-    @apply px-3.5 py-1.5 text-label-md;
+    @apply min-h-[40px] px-3.5 py-1.5 text-label-md;
   }
   .btn-link {
-    @apply font-label text-label-lg font-semibold text-light-primary hover:underline disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-[44px] items-center rounded-sm font-label text-label-lg font-semibold text-light-primary underline-offset-4 hover:underline disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-link-danger {
-    @apply font-label text-label-lg font-semibold text-light-error hover:underline disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-[44px] items-center rounded-sm font-label text-label-lg font-semibold text-light-error underline-offset-4 hover:underline disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   /* Formulir */
@@ -192,7 +300,11 @@ textarea {
     animation: fade-in 150ms ease-out;
   }
   .modal-close {
-    @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-light-on-surface-variant transition-colors duration-150 hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary disabled:opacity-50;
+    @apply flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-light-on-surface-variant transition-colors duration-150 hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary disabled:opacity-50;
+  }
+  /* Tombol hapus (×) kecil di dalam chip skill: 28px, cukup untuk disentuh tanpa membesarkan chip. */
+  .chip-remove {
+    @apply -my-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-colors duration-150 hover:bg-white disabled:opacity-50;
   }
 }
 

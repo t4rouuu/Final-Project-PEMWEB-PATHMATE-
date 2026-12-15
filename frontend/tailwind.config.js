@@ -49,7 +49,7 @@ export default {
         'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px' }],
         'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px' }],
         'body-lg': ['16px', { lineHeight: '24px' }],
-        'body-md': ['14px', { lineHeight: '20px' }],
+        'body-md': ['15px', { lineHeight: '22px' }],
         'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px' }],
         'mono-md': ['13px', { lineHeight: '18px' }],
       },

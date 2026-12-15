@@ -60,7 +60,7 @@ export default function LoginPage({ onLogin }) {
   const tabClass = (selected) =>
     `rounded-full px-5 py-2 font-label text-label-md transition-colors duration-state-change ${
       selected
-        ? 'bg-ink text-on-ink'
+        ? 'bg-light-primary text-white'
         : 'text-light-on-surface-variant hover:text-light-on-surface'
     }`
 
@@ -224,7 +224,7 @@ export default function LoginPage({ onLogin }) {
                   <button
                     type="button"
                     aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
-                    className="absolute right-3 text-light-on-surface-variant hover:text-light-on-surface"
+                    className="absolute right-1 flex h-10 w-10 items-center justify-center rounded-full text-light-on-surface-variant transition-colors duration-150 hover:bg-light-surface-container hover:text-light-on-surface"
                     onClick={() => setShowPassword((visible) => !visible)}
                   >
                     <Icon className="text-lg">
@@ -252,7 +252,7 @@ export default function LoginPage({ onLogin }) {
               <button
                 type="submit"
                 disabled={loading}
-                className="mt-2 w-full rounded-full bg-ink px-5 py-3 text-center font-label text-label-lg text-on-ink transition-colors hover:bg-light-primary disabled:cursor-not-allowed disabled:opacity-60"
+                className="btn-primary mt-2 w-full py-3"
               >
                 {loading
                   ? 'Mohon tunggu…'

@@ -160,7 +160,7 @@ function GoalCard({ goal, onEdit, onDelete, deleting }) {
             <h3 className="mt-1 line-clamp-2 font-body text-title-lg font-semibold text-light-on-surface">{goal.title}</h3>
           </div>
         </div>
-        <span className="shrink-0 rounded-full bg-light-surface-container px-2.5 py-1 font-mono text-mono-md font-semibold tabular-nums text-light-primary">{goal.progress}%</span>
+        <span className="badge-info tabular-nums">{goal.progress}%</span>
       </header>
       <div className="flex flex-1 flex-col gap-4 p-5">
         {goal.description && <p className="line-clamp-2 whitespace-pre-line font-body text-body-md text-light-on-surface-variant">{goal.description}</p>}
@@ -197,7 +197,7 @@ function GoalCard({ goal, onEdit, onDelete, deleting }) {
   )
 }
 
-export default function GoalsPage({ token, onLogout }) {
+export default function GoalsPage({ token, onLogout, userName }) {
   const [goals, setGoals] = useState([])
   const [options, setOptions] = useState([])
   const [loading, setLoading] = useState(true)
@@ -267,57 +267,51 @@ export default function GoalsPage({ token, onLogout }) {
 
   return (
     <div className="page-shell">
-      <Navbar onLogout={onLogout} />
+      <Navbar onLogout={onLogout} userName={userName} />
       <main className="page-container">
-        <section aria-label="Ringkasan goal" className="grid items-stretch gap-6 lg:grid-cols-12">
-          <div className="relative flex flex-col justify-between gap-6 overflow-hidden rounded-xl bg-light-primary-container p-6 text-white shadow-md sm:p-8 lg:col-span-7">
-            <svg aria-hidden="true" className="pointer-events-none absolute -bottom-10 -right-10 h-64 w-64 text-white opacity-10" viewBox="0 0 200 200" fill="none">
-              <circle cx="110" cy="110" r="88" fill="currentColor" />
-              <circle cx="150" cy="60" r="44" fill="currentColor" />
-            </svg>
-            <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
-              <span className="rounded-full bg-white px-3 py-1 font-label text-label-md text-light-primary">PERENCANA PERTUMBUHAN DIRI</span>
-              <span className="font-mono text-mono-md text-light-on-primary-container">{goals.length} GOAL AKTIF</span>
+        <section aria-label="Ringkasan goal" className="page-hero">
+          <div className="page-hero-main">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span className="hero-eyebrow">PERENCANA PERTUMBUHAN DIRI</span>
+              <span className="font-mono text-mono-md text-light-on-surface-variant">{goals.length} GOAL AKTIF</span>
             </div>
-            <div className="relative z-10">
-              <h1 className="font-headline text-4xl sm:text-display-lg">Rencanakan progresmu, langkah demi langkah</h1>
-              <p className="mt-2 max-w-xl font-body text-body-lg text-light-on-primary-container">
+            <div>
+              <h1 className="hero-title">Rencanakan progresmu, langkah demi langkah</h1>
+              <p className="hero-text mt-1">
                 Pecah persiapan kompetisi dan target pribadi menjadi tugas yang bisa ditindaklanjuti.
               </p>
             </div>
-            <div className="relative z-10 flex flex-col gap-2">
-              <div className="flex items-center justify-between gap-3 font-label text-label-md text-light-on-primary-container">
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center justify-between gap-3 font-label text-label-md text-light-on-surface-variant">
                 <span>Penyelesaian seluruh tugas</span>
                 <span className="font-mono tabular-nums">{completedTasks}/{totalTasks} tugas · {completionRate}%</span>
               </div>
-              <div className="h-2.5 overflow-hidden rounded-full bg-white/20">
-                <div className="progress-fill h-full rounded-full bg-success-container" style={{ width: `${completionRate}%` }} />
+              <div className="h-2.5 overflow-hidden rounded-full bg-light-surface-container-high">
+                <div className="progress-fill h-full rounded-full bg-success" style={{ width: `${completionRate}%` }} />
               </div>
             </div>
           </div>
-          <section className="card flex flex-col justify-between lg:col-span-5">
-            <header className="card-header">
-              <h2 className="font-body text-title-lg font-semibold">Fokus &amp; ringkasan</h2>
-              <span className="chip">{totalTasks - completedTasks} tugas tersisa</span>
+          <section className="page-hero-side">
+            <header className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="hero-side-label">Fokus &amp; ringkasan</h2>
+              <span className="badge-info">{totalTasks - completedTasks} tugas tersisa</span>
             </header>
-            <div className="flex flex-col gap-5 p-6">
-              <div className="grid grid-cols-3 gap-3">
-                {[
-                  [goals.length, 'Goal aktif'],
-                  [completedTasks, 'Tugas selesai'],
-                  [totalTasks - completedTasks, 'Tugas tersisa'],
-                ].map(([value, label]) => (
-                  <div key={label} className="flex flex-col gap-1 rounded-md border border-light-surface-container-high bg-light-surface-container-low p-3">
-                    <span className="font-headline text-headline-md tabular-nums text-light-primary">{value}</span>
-                    <span className="font-body text-body-sm text-light-on-surface-variant">{label}</span>
-                  </div>
-                ))}
-              </div>
-              <button type="button" onClick={() => { setNotice(''); setEditing({}) }} className="btn-primary w-full">
-                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
-                Buat goal baru
-              </button>
+            <div className="grid grid-cols-3 gap-2">
+              {[
+                [goals.length, 'Goal aktif'],
+                [completedTasks, 'Tugas selesai'],
+                [totalTasks - completedTasks, 'Tugas tersisa'],
+              ].map(([value, label]) => (
+                <div key={label} className="hero-tile flex flex-col gap-1">
+                  <span className="font-headline text-headline-md tabular-nums text-white">{value}</span>
+                  <span className="hero-side-text">{label}</span>
+                </div>
+              ))}
             </div>
+            <button type="button" onClick={() => { setNotice(''); setEditing({}) }} className="btn-secondary w-full">
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+              Buat goal baru
+            </button>
           </section>
         </section>
 

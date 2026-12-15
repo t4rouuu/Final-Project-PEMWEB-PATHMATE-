@@ -11,9 +11,9 @@ const REFRESH_INTERVAL_MS = 30000
 const emptyFilters = { category: '', status: '' }
 
 const statusBarClasses = {
-  PENDING: 'bg-amber-400',
+  PENDING: 'bg-warning',
   UNDER_REVIEW: 'bg-light-primary-container',
-  APPROVED: 'bg-emerald-500',
+  APPROVED: 'bg-success',
   REJECTED: 'bg-light-error',
 }
 
@@ -41,7 +41,6 @@ function percent(count, total) {
 function MetricCard({ label, value, note, icon, highlight = false }) {
   return (
     <article className={`flex flex-col justify-between gap-4 rounded-md p-5 shadow-sm ${highlight ? 'relative overflow-hidden bg-light-primary-container text-white' : 'card'}`}>
-      {highlight && <svg aria-hidden="true" className="pointer-events-none absolute -bottom-8 -right-6 h-28 w-28 text-white opacity-10" viewBox="0 0 100 100" fill="none"><circle cx="50" cy="50" r="45" fill="currentColor" /></svg>}
       <div className="relative z-10 flex items-center justify-between gap-2">
         <h2 className={`font-label text-label-lg font-semibold ${highlight ? 'text-light-on-primary-container' : 'text-light-on-surface-variant'}`}>{label}</h2>
         <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${highlight ? 'bg-white/15 text-white' : 'bg-light-surface-container text-light-primary'}`}>
@@ -277,7 +276,7 @@ function SkillsCard({ skills }) {
   )
 }
 
-export default function DashboardPage({ token, onLogout }) {
+export default function DashboardPage({ token, onLogout, userName }) {
   const [data, setData] = useState(null)
   const [filters, setFilters] = useState(emptyFilters)
   const [loading, setLoading] = useState(true)
@@ -342,17 +341,13 @@ export default function DashboardPage({ token, onLogout }) {
 
   return (
     <div className="page-shell">
-      <Navbar onLogout={onLogout} />
+      <Navbar onLogout={onLogout} userName={userName} />
       <main className="page-container">
-        <section className="grid items-stretch gap-4 lg:grid-cols-12" aria-label="Ringkasan dashboard">
-          <div className="relative overflow-hidden rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-6 shadow-sm lg:col-span-7 sm:p-8">
-            <svg aria-hidden="true" className="pointer-events-none absolute -bottom-12 -right-12 h-64 w-64 text-light-surface-container" viewBox="0 0 200 200" fill="none">
-              <circle cx="120" cy="120" r="90" fill="currentColor" />
-              <circle cx="150" cy="70" r="45" fill="currentColor" opacity=".6" />
-            </svg>
-            <div className="relative z-10 flex flex-col gap-5">
+        <section className="page-hero" aria-label="Ringkasan dashboard">
+          <div className="page-hero-main">
+            <div className="flex flex-col gap-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <span className="self-start rounded-full bg-light-secondary-container px-3 py-1 font-label text-label-md text-light-on-secondary-container">
+                <span className="hero-eyebrow">
                   #01 PUSAT AKTIVITAS MAHASISWA
                 </span>
                 <div className="flex flex-wrap items-center gap-3">
@@ -365,10 +360,10 @@ export default function DashboardPage({ token, onLogout }) {
                 </div>
               </div>
               <div className="flex flex-col gap-2">
-                <h1 className="font-headline text-4xl text-light-on-surface sm:text-display-lg">
+                <h1 className="hero-title">
                   {data?.user?.fullName ? `Halo, ${data.user.fullName}` : 'Selamat datang kembali'}
                 </h1>
-                <p className="max-w-xl font-body text-body-lg text-light-on-surface-variant">
+                <p className="hero-text">
                   Pantau lamaran aktif, pembaruan tim, dan target persiapanmu dalam satu tempat.
                 </p>
               </div>
@@ -383,23 +378,16 @@ export default function DashboardPage({ token, onLogout }) {
               </div>
             </div>
           </div>
-          <div className="relative min-h-[220px] overflow-hidden rounded-xl bg-light-primary p-6 shadow-md lg:col-span-5">
-            <div className="absolute inset-0 bg-gradient-to-br from-light-primary via-light-primary-container to-ink" />
-            <svg aria-hidden="true" className="absolute -bottom-16 -right-10 h-64 w-64 text-light-surface-container opacity-30" viewBox="0 0 200 200" fill="none">
-              <circle cx="120" cy="120" r="90" fill="currentColor" />
-              <circle cx="150" cy="70" r="45" fill="currentColor" opacity=".6" />
-            </svg>
-            <div className="relative z-10 flex h-full flex-col justify-between gap-8 text-white">
-              <span className="self-start rounded-full bg-light-surface-container-lowest px-3 py-1 font-label text-label-md text-light-on-surface">
-                SOROTAN TIM
-              </span>
-              <div className="flex flex-col gap-2">
-                <p className="font-mono text-mono-md text-light-on-primary-container">{data?.overview.activeTeams || 0} TIM AKTIF</p>
-                <h2 className="font-headline text-headline-md">Bangun tim, selesaikan target, raih kesempatan.</h2>
-                <Link to="/teams" className="mt-1 self-start font-label text-label-lg text-white underline underline-offset-4">
-                  Kelola tim →
-                </Link>
-              </div>
+          <div className="page-hero-side">
+            <span className="hero-side-label">
+              SOROTAN TIM
+            </span>
+            <div className="flex flex-col gap-2">
+              <p className="font-mono text-mono-md text-light-on-primary-container">{data?.overview.activeTeams || 0} TIM AKTIF</p>
+              <h2 className="font-headline text-headline-md">Bangun tim, selesaikan target, raih kesempatan.</h2>
+              <Link to="/teams" className="inline-flex min-h-[44px] items-center self-start font-label text-label-lg text-white underline underline-offset-4">
+                Kelola tim →
+              </Link>
             </div>
           </div>
         </section>

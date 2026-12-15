@@ -120,7 +120,7 @@ export default function ApplicantReviewModal({ application, isFull, pending, err
           </Section>
 
           {canDecide && isFull && (
-            <p className="rounded-sm bg-amber-50 p-3 font-body text-body-md text-amber-900">
+            <p className="alert-warning">
               Kuota anggota sudah penuh, sehingga pelamar tidak dapat diterima. Lamaran masih dapat ditolak.
             </p>
           )}

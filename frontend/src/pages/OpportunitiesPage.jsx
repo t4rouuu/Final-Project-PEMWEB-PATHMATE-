@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import Alert from '../components/Alert.jsx'
 import AppFooter from '../components/AppFooter.jsx'
 import Navbar from '../components/Navbar.jsx'
@@ -186,7 +186,7 @@ function SkillPicker({ value, onChange, catalog, catalogStatus, onRetry, error }
               <button
                 type="button"
                 onClick={() => removeSkill(name)}
-                className="flex h-5 w-5 items-center justify-center rounded-full transition-colors duration-150 hover:bg-light-surface-container-high"
+                className="chip-remove hover:bg-light-surface-container-high"
                 aria-label={`Hapus skill ${name}`}
               >
                 ×
@@ -324,7 +324,7 @@ function OpportunityForm({ initial, onClose, onSave, skillCatalog, skillCatalogS
   )
 }
 
-export default function OpportunitiesPage({ token, onLogout }) {
+export default function OpportunitiesPage({ token, onLogout, userName }) {
   const [tab, setTab] = useState('discover')
   const [opportunities, setOpportunities] = useState([])
   const [applications, setApplications] = useState([])
@@ -352,6 +352,18 @@ export default function OpportunitiesPage({ token, onLogout }) {
   const [mySkills, setMySkills] = useState({ status: 'loading', userId: null, names: [] })
   // Nomor permintaan terakhir: respons lama (misalnya dari halaman sebelumnya) diabaikan.
   const latestRequest = useRef(0)
+  const [searchParams, setSearchParams] = useSearchParams()
+
+  // Pintasan "Buat Kesempatan" dari Navbar (?create=1): buka form tambah yang sudah ada,
+  // lalu hapus parameternya agar form tidak terbuka lagi setelah ditutup.
+  useEffect(() => {
+    if (searchParams.get('create') !== '1') return
+    // Form yang sedang terbuka (beserta isian yang belum disimpan) tidak ditimpa.
+    setFormOpportunity((current) => (current === undefined ? null : current))
+    const nextParams = new URLSearchParams(searchParams)
+    nextParams.delete('create')
+    setSearchParams(nextParams, { replace: true })
+  }, [searchParams])
 
   async function loadCurrentTab() {
     const requestId = ++latestRequest.current
@@ -516,34 +528,29 @@ export default function OpportunitiesPage({ token, onLogout }) {
 
   return (
     <div className="page-shell">
-      <Navbar onLogout={onLogout} />
+      <Navbar onLogout={onLogout} userName={userName} />
 
       <main className="page-container">
-        <section className="relative flex min-h-[300px] flex-col justify-between gap-8 overflow-hidden rounded-xl bg-light-primary p-6 text-white shadow-md sm:p-8">
-          <div className="absolute inset-0 bg-gradient-to-r from-light-primary/95 via-light-primary/75 to-light-primary/40" />
-          <svg aria-hidden="true" className="pointer-events-none absolute -right-10 -top-20 h-80 w-80 text-light-surface-wave opacity-20" viewBox="0 0 200 200" fill="none">
-            <circle cx="100" cy="100" r="88" fill="currentColor" />
-            <circle cx="150" cy="70" r="44" fill="currentColor" />
-          </svg>
-          <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
-            <span className="self-start rounded-full border border-white/25 bg-white/10 px-3 py-1 font-label text-label-md">
+        <section className="page-hero">
+          <div className="page-hero-main">
+            <span className="hero-eyebrow">
               JELAJAHI · RENCANAKAN · TERHUBUNG
             </span>
-            <span className="font-mono text-mono-md text-light-on-primary-container">JARINGAN KAMPUS</span>
-          </div>
-          <div className="relative z-10 grid items-end gap-6 lg:grid-cols-12">
-            <div className="flex flex-col gap-2 lg:col-span-8">
-              <h1 className="font-headline text-4xl uppercase tracking-tight sm:text-display-lg">
+            <div>
+              <h1 className="hero-title">
                 Temukan peluang, bangun bersama
               </h1>
-              <p className="max-w-xl font-body text-body-lg text-light-on-primary-container">
+              <p className="hero-text mt-1">
                 Cari kompetisi, hackathon, dan proyek kampus yang membutuhkan skill-mu.
               </p>
             </div>
-            <div className="flex items-center justify-between gap-4 rounded-md border border-white/20 bg-ink/80 p-4 text-white lg:col-span-4">
+          </div>
+          <div className="page-hero-side">
+            <span className="hero-side-label">JARINGAN KAMPUS</span>
+            <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="font-headline text-headline-lg tabular-nums">{pagination?.total ?? opportunities.length}</p>
-                <p className="font-body text-body-sm text-light-on-primary-container">kesempatan ditemukan</p>
+                <p className="hero-stat">{pagination?.total ?? opportunities.length}</p>
+                <p className="hero-side-text">kesempatan ditemukan</p>
               </div>
               <button type="button" onClick={() => setFormOpportunity(null)} className="btn-secondary shrink-0">
                 <span className="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
@@ -553,7 +560,7 @@ export default function OpportunitiesPage({ token, onLogout }) {
           </div>
         </section>
 
-        <div className="flex flex-wrap gap-2 border-b border-light-outline-variant">
+        <div className="tab-bar">
           {[
             ['discover', 'Jelajahi'],
             ['mine', 'Kesempatan saya'],
@@ -568,9 +575,7 @@ export default function OpportunitiesPage({ token, onLogout }) {
                 setNotice('')
                 setError('')
               }}
-              className={`-mb-px border-b-2 px-4 py-3 font-label text-label-lg font-semibold transition-colors duration-150 ${
-                tab === value ? 'border-light-primary text-light-primary' : 'border-transparent text-light-on-surface-variant hover:text-light-on-surface'
-              }`}
+              className={tab === value ? 'tab tab-active' : 'tab'}
               aria-current={tab === value ? 'page' : undefined}
             >
               {label}
@@ -627,7 +632,7 @@ export default function OpportunitiesPage({ token, onLogout }) {
               Urutkan
               <select
                 id="opportunity-sort"
-                className="form-input w-auto rounded-full py-1.5"
+                className="form-input w-auto rounded-full py-2"
                 value={sort}
                 onChange={(event) => {
                   setSort(event.target.value)
@@ -692,7 +697,7 @@ export default function OpportunitiesPage({ token, onLogout }) {
                 <div className="-mx-5 -mt-5 mb-3 flex items-center justify-between gap-3 bg-light-primary-container px-5 py-3 text-white">
                   <h2 className="line-clamp-2 font-headline text-title-lg text-white">{opportunity.title}</h2>
                   {tab === 'mine' && (
-                    <span className={`shrink-0 rounded-full px-2.5 py-1 font-label text-label-md font-semibold ${opportunity.status === 'OPEN' ? 'bg-success-container text-on-success-container' : 'bg-light-surface-container text-light-on-surface-variant'}`}>
+                    <span className={opportunity.status === 'OPEN' ? 'badge-success' : 'badge-neutral'}>
                       {opportunity.status === 'OPEN' ? 'Dibuka' : 'Ditutup'}
                     </span>
                   )}
@@ -718,7 +723,7 @@ export default function OpportunitiesPage({ token, onLogout }) {
                           </p>
                         </div>
                       </div>
-                      {opportunity.isFull && <span className="rounded-full bg-warning-container px-2.5 py-0.5 font-label text-label-md font-semibold text-on-warning-container">Penuh</span>}
+                      {opportunity.isFull && <span className="badge-warning">Penuh</span>}
                     </div>
                     {opportunity.maxMembers !== null && (
                       <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-light-surface-container-high">
@@ -790,23 +795,20 @@ export default function OpportunitiesPage({ token, onLogout }) {
         <div className="modal-backdrop animate-none" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelected(null) }}>
           <section className="modal-panel max-w-5xl overflow-hidden p-0" role="dialog" aria-modal="true" aria-labelledby="opportunity-detail-title">
             {detailError && <div className="px-6 pt-6"><Alert>{detailError}</Alert></div>}
-            <header className="relative overflow-hidden bg-light-primary-container p-6 text-white sm:p-8">
-              <svg aria-hidden="true" className="pointer-events-none absolute -right-12 -top-16 h-64 w-64 text-white opacity-10" viewBox="0 0 200 200" fill="none">
-                <circle cx="100" cy="100" r="90" fill="currentColor" />
-              </svg>
-              <div className="relative z-10 flex items-start justify-between gap-4">
+            <header className="bg-light-primary p-6 text-white sm:p-8">
+              <div className="flex items-start justify-between gap-4">
                 <div className="flex flex-col gap-4">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="rounded-full border border-white/25 bg-white/10 px-3 py-1 font-label text-label-md">{selected.category}</span>
-                    <span className={`rounded-full px-3 py-1 font-label text-label-md ${selected.status === 'OPEN' ? 'bg-success-container text-on-success-container' : 'bg-white/15 text-white'}`}>{selected.status === 'OPEN' ? 'Dibuka' : 'Ditutup'}</span>
+                    <span className={selected.status === 'OPEN' ? 'badge-success' : 'badge bg-white/15 text-white'}>{selected.status === 'OPEN' ? 'Dibuka' : 'Ditutup'}</span>
                     <span className="rounded-full bg-ink/40 px-3 py-1 font-mono text-mono-md">{formatDate(selected.deadline)}</span>
                   </div>
                   <div>
-                    <h2 id="opportunity-detail-title" className="font-headline text-3xl sm:text-display-lg">{selected.title}</h2>
+                    <h2 id="opportunity-detail-title" className="font-headline text-headline-lg">{selected.title}</h2>
                     <p className="mt-2 font-body text-body-md text-light-on-primary-container">Dibuat oleh {selected.owner.fullName}{selected.owner.department ? ` · ${selected.owner.department}` : ''}</p>
                   </div>
                 </div>
-                <button type="button" onClick={() => setSelected(null)} className="modal-close bg-white/10 text-white hover:bg-white/20 hover:text-white" aria-label="Tutup detail">
+                <button type="button" onClick={() => setSelected(null)} className="modal-close bg-white/10 text-white hover:bg-white/20 hover:text-white focus-visible:ring-white" aria-label="Tutup detail">
                   <span className="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
                 </button>
               </div>
@@ -851,7 +853,7 @@ export default function OpportunitiesPage({ token, onLogout }) {
             ) : (
               <form onSubmit={submitApplication} className="mt-7 border-t border-light-surface-container-high pt-5">
                 {selected.myApplication ? (
-                  <p className="rounded-sm bg-amber-50 p-4 font-body text-body-md font-semibold text-amber-900">
+                  <p className="alert-info font-semibold">
                     Kamu sudah melamar. Status saat ini: {applicationStatusLabels[selected.myApplication.status] || selected.myApplication.status}.
                   </p>
                 ) : selected.status === 'OPEN' ? (
@@ -860,7 +862,7 @@ export default function OpportunitiesPage({ token, onLogout }) {
                     <input id="application-cv" className={`${inputClass} mt-2`} type="text" maxLength="1000" required value={applicationCvReference} onChange={(event) => setApplicationCvReference(event.target.value)} placeholder="Contoh: CV_Nama.pdf atau tautan CV" />
                     <button type="submit" className={`${buttonClass} mt-4`}>Kirim lamaran</button>
                   </>
-                ) : <p className="rounded-sm bg-light-surface-container p-4 font-body text-body-md text-light-on-surface-variant">Kesempatan ini sudah ditutup.</p>}
+                ) : <p className="alert border-light-surface-container bg-light-surface-container text-light-on-surface-variant">Kesempatan ini sudah ditutup.</p>}
               </form>
             )}
             </div>
@@ -874,7 +876,7 @@ export default function OpportunitiesPage({ token, onLogout }) {
 function EmptyState({ title, text, action }) {
   return (
     <div className="empty-state flex flex-col items-center py-14">
-      <span className="text-3xl" aria-hidden="true">⌕</span>
+      <span className="material-symbols-outlined text-[32px] text-light-primary" aria-hidden="true">search</span>
       <h2 className="card-title mt-3">{title}</h2>
       <p className="mt-1 max-w-md">{text}</p>
       {action && <div className="mt-5">{action}</div>}

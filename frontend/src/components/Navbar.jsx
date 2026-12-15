@@ -18,6 +18,16 @@ function linkClass({ isActive }) {
   }`
 }
 
+// Inisial dari nama lengkap (aturan sama dengan ProfilePage): maksimal dua huruf pertama.
+function initials(name = '') {
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join('')
+}
+
 function Icon({ name }) {
   return (
     <span className="material-symbols-outlined text-[20px] leading-none" aria-hidden="true">
@@ -26,8 +36,9 @@ function Icon({ name }) {
   )
 }
 
-export default function Navbar({ onLogout }) {
+export default function Navbar({ onLogout, userName = '' }) {
   const [menuOpen, setMenuOpen] = useState(false)
+  const userInitials = initials(userName)
 
   function closeMenu() {
     setMenuOpen(false)
@@ -61,18 +72,20 @@ export default function Navbar({ onLogout }) {
         </div>
 
         <div className="hidden items-center gap-3 md:flex">
-          <Link to="/opportunities" className="inline-flex items-center justify-center gap-2 rounded-full bg-ink px-4 py-2 font-label text-label-lg text-on-ink transition-colors duration-state-change hover:bg-light-primary">
+          <Link to="/opportunities?create=1" className="btn-primary">
             <Icon name="add" />
             Buat Kesempatan
           </Link>
           <Link to="/profile" className="flex items-center gap-2 rounded-full border border-light-outline-variant bg-light-surface-container-low py-1.5 pl-1.5 pr-3 transition-colors hover:bg-light-surface-container">
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-light-secondary-container font-label text-label-md text-light-on-secondary-container">PM</span>
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-light-secondary-container font-label text-label-md text-light-on-secondary-container">
+              {userInitials || <span className="material-symbols-outlined text-[18px]" aria-hidden="true">person</span>}
+            </span>
             <span className="hidden font-label text-label-md text-light-on-surface sm:inline">Profil</span>
           </Link>
           <button
             type="button"
             onClick={signOut}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-light-on-surface-variant transition-colors hover:bg-light-surface-container-low"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-light-on-surface-variant transition-colors duration-150 hover:bg-light-surface-container-low"
             aria-label="Keluar"
           >
             <Icon name="logout" />
@@ -86,7 +99,7 @@ export default function Navbar({ onLogout }) {
           aria-expanded={menuOpen}
           aria-controls="mobile-menu"
           aria-label={menuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
-          className="flex h-10 w-10 items-center justify-center rounded-full text-light-on-surface transition-colors duration-150 hover:bg-light-surface-container-low md:hidden"
+          className="flex h-11 w-11 items-center justify-center rounded-full text-light-on-surface transition-colors duration-150 hover:bg-light-surface-container-low md:hidden"
         >
           <Icon name={menuOpen ? 'close' : 'menu'} />
         </button>
@@ -105,14 +118,14 @@ export default function Navbar({ onLogout }) {
                 <Icon name="person" />
                 Profil
               </Link>
-              <Link to="/opportunities" onClick={closeMenu} className="mt-1 flex items-center justify-center gap-2 rounded-full bg-ink px-4 py-2 font-label text-label-lg text-on-ink transition-colors duration-150 hover:bg-light-primary">
+              <Link to="/opportunities?create=1" onClick={closeMenu} className="btn-primary mt-1">
                 <Icon name="add" />
                 Buat kesempatan
               </Link>
             <button
               type="button"
               onClick={signOut}
-              className="mt-2 flex items-center justify-center gap-2 rounded-full border border-light-outline-variant px-4 py-2 font-label text-label-lg text-light-on-surface transition-colors duration-150 hover:bg-light-surface-container-low"
+              className="btn-secondary mt-2"
             >
               <Icon name="logout" />
               Keluar

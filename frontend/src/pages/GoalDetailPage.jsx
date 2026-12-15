@@ -9,9 +9,9 @@ import { FieldError, Modal, ProgressBar, formatDate, toDateInput } from './Goals
 const inputClass = 'form-input'
 
 const statusOptions = [
-  { value: 'PENDING', label: 'Belum dimulai', badge: 'bg-light-surface-container text-light-on-surface-variant' },
-  { value: 'IN_PROGRESS', label: 'Sedang dikerjakan', badge: 'bg-light-secondary-container text-light-on-secondary-container' },
-  { value: 'COMPLETED', label: 'Selesai', badge: 'bg-success-container text-on-success-container' },
+  { value: 'PENDING', label: 'Belum dimulai', badge: 'badge-neutral' },
+  { value: 'IN_PROGRESS', label: 'Sedang dikerjakan', badge: 'badge-info' },
+  { value: 'COMPLETED', label: 'Selesai', badge: 'badge-success' },
 ]
 
 function TaskFormModal({ token, goalId, task, onClose, onSaved, onLogout }) {
@@ -110,7 +110,7 @@ function TaskRow({ task, busy, onStatus, onEdit, onDelete }) {
       <div className="flex min-w-0 flex-col gap-1">
         <div className="flex flex-wrap items-center gap-2">
           <h3 className={`font-body text-body-md font-semibold ${task.status === 'COMPLETED' ? 'text-light-on-surface-variant line-through' : 'text-light-on-surface'}`}>{task.title}</h3>
-          <span className={`rounded-full px-2.5 py-0.5 font-label text-label-md font-bold ${status.badge}`}>{status.label}</span>
+          <span className={status.badge}>{status.label}</span>
         </div>
         {task.description && <p className="whitespace-pre-line font-body text-body-md text-light-on-surface-variant">{task.description}</p>}
         <span className="meta-text">Tenggat: {formatDate(task.deadline)}</span>
@@ -121,7 +121,7 @@ function TaskRow({ task, busy, onStatus, onEdit, onDelete }) {
           value={task.status}
           disabled={busy}
           onChange={(event) => onStatus(task, event.target.value)}
-          className="form-input w-auto rounded-full py-1.5 disabled:opacity-50"
+          className="form-input w-auto rounded-full py-2 disabled:opacity-50"
         >
           {statusOptions.map((option) => (
             <option key={option.value} value={option.value}>{option.label}</option>
@@ -138,7 +138,7 @@ function TaskRow({ task, busy, onStatus, onEdit, onDelete }) {
   )
 }
 
-export default function GoalDetailPage({ token, onLogout }) {
+export default function GoalDetailPage({ token, onLogout, userName }) {
   const { goalId } = useParams()
   const [goal, setGoal] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -212,7 +212,7 @@ export default function GoalDetailPage({ token, onLogout }) {
 
   return (
     <div className="page-shell">
-      <Navbar onLogout={onLogout} />
+      <Navbar onLogout={onLogout} userName={userName} />
       <main className="page-container max-w-5xl">
         <Link to="/goals" className="back-link">
           ← Kembali ke Goal Planner
@@ -224,31 +224,28 @@ export default function GoalDetailPage({ token, onLogout }) {
           <Alert>{error}</Alert>
         ) : goal && (
           <>
-            <section className="relative grid items-center gap-6 overflow-hidden rounded-xl bg-light-primary-container p-6 text-white shadow-md sm:p-8 lg:grid-cols-12">
-              <svg aria-hidden="true" className="pointer-events-none absolute -right-12 -top-12 h-72 w-72 text-white opacity-10" viewBox="0 0 200 200" fill="none">
-                <circle cx="100" cy="100" r="90" fill="currentColor" />
-              </svg>
-              <div className="relative z-10 flex flex-col gap-4 lg:col-span-8">
+            <section className="page-hero">
+              <div className="page-hero-main">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-full bg-white/15 px-3 py-1 font-label text-label-md">TARGET PRIBADI</span>
-                  {goal.opportunity && <span className="rounded-full bg-white/15 px-3 py-1 font-label text-label-md">TERKAIT KESEMPATAN</span>}
+                  <span className="badge-info">TARGET PRIBADI</span>
+                  {goal.opportunity && <span className="badge-neutral">TERKAIT KESEMPATAN</span>}
                 </div>
                 <div>
-                  <h1 className="font-headline text-4xl sm:text-display-lg">{goal.title}</h1>
-                  {goal.description && <p className="mt-2 max-w-2xl whitespace-pre-line font-body text-body-lg text-light-on-primary-container">{goal.description}</p>}
+                  <h1 className="hero-title">{goal.title}</h1>
+                  {goal.description && <p className="hero-text mt-1 whitespace-pre-line">{goal.description}</p>}
                 </div>
-                <div className="flex flex-wrap gap-4 font-body text-body-md text-light-on-primary-container">
+                <div className="flex flex-wrap gap-x-4 gap-y-1 font-body text-body-md text-light-on-surface-variant">
                   <span>Tenggat: {formatDate(goal.deadline)}</span>
                   <span>{goal.opportunity ? `Kesempatan: ${goal.opportunity.title}${goal.opportunity.status === 'CLOSED' ? ' (ditutup)' : ''}` : 'Tidak ditautkan ke kesempatan'}</span>
                 </div>
               </div>
-              <div className="relative z-10 flex flex-col gap-4 rounded-md border border-white/15 bg-ink/75 p-5 text-white lg:col-span-4">
+              <div className="page-hero-side">
                 <div className="flex items-center justify-between gap-3">
-                  <span className="font-label text-label-md text-light-on-primary-container">PROGRES GOAL</span>
-                  <span className="font-mono text-mono-md tabular-nums">{goal.progress}%</span>
+                  <span className="hero-side-label">PROGRES GOAL</span>
+                  <span className="hero-stat">{goal.progress}%</span>
                 </div>
                 <ProgressBar progress={goal.progress} />
-                <p className="font-body text-body-md text-light-on-primary-container">{goal.completedTasks} dari {goal.totalTasks} tugas selesai</p>
+                <p className="hero-side-text">{goal.completedTasks} dari {goal.totalTasks} tugas selesai</p>
               </div>
             </section>
 
@@ -261,7 +258,7 @@ export default function GoalDetailPage({ token, onLogout }) {
                 <button
                   type="button"
                   onClick={() => { setNotice(''); setEditingTask({}) }}
-                  className="btn-primary"
+                  className="btn-primary btn-sm"
                 >
                   + Tambah tugas
                 </button>

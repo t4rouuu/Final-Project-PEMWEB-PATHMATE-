@@ -28,14 +28,14 @@ function TeamCard({ team }) {
             <p className="mt-1 font-body text-body-sm text-light-on-surface-variant">Pemilik: {team.owner.fullName}</p>
           </div>
         </div>
-        <span className={`shrink-0 rounded-full px-2.5 py-1 font-label text-label-md font-semibold ${team.status === 'OPEN' ? 'bg-success-container text-on-success-container' : 'bg-light-surface-container text-light-on-surface-variant'}`}>
+        <span className={team.status === 'OPEN' ? 'badge-success' : 'badge-neutral'}>
           {team.status === 'OPEN' ? 'Dibuka' : 'Ditutup'}
         </span>
       </header>
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-start justify-between gap-3">
           <h3 className="card-title line-clamp-2">{team.title}</h3>
-          <span className={`shrink-0 rounded-full px-2.5 py-0.5 font-label text-label-md font-semibold ${team.isOwner ? 'bg-light-secondary-container text-light-on-secondary-container' : 'bg-light-surface-container text-light-on-surface-variant'}`}>
+          <span className={team.isOwner ? 'badge-info' : 'badge-neutral'}>
             {team.isOwner ? 'Pemilik' : 'Anggota'}
           </span>
         </div>
@@ -49,7 +49,7 @@ function TeamCard({ team }) {
                 {team.maxMembers === null ? 'Kapasitas tidak dibatasi' : `${team.remainingSlots} slot tersisa`}
               </p>
             </div>
-            {team.isFull && <span className="rounded-full bg-warning-container px-2.5 py-1 font-label text-label-md font-semibold text-on-warning-container">Penuh</span>}
+            {team.isFull && <span className="badge-warning">Penuh</span>}
           </div>
           {team.maxMembers !== null && (
             <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-light-surface-container-high">
@@ -88,7 +88,7 @@ function TeamSection({ title, teams, emptyText }) {
   )
 }
 
-export default function TeamsPage({ token, onLogout }) {
+export default function TeamsPage({ token, onLogout, userName }) {
   const [teams, setTeams] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -123,17 +123,17 @@ export default function TeamsPage({ token, onLogout }) {
 
   return (
     <div className="page-shell">
-      <Navbar onLogout={onLogout} />
+      <Navbar onLogout={onLogout} userName={userName} />
       <main className="page-container">
-        <section className="grid items-stretch gap-6 lg:grid-cols-12">
-          <div className="flex flex-col justify-between gap-5 rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-6 shadow-sm sm:p-7 lg:col-span-7">
+        <section className="page-hero">
+          <div className="page-hero-main">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="rounded-full bg-light-secondary-container px-3 py-1 font-label text-label-md text-light-on-secondary-container">PENGELOLAAN TIM &amp; LAMARAN</span>
+              <span className="hero-eyebrow">PENGELOLAAN TIM &amp; LAMARAN</span>
               <span className="font-mono text-mono-md text-light-on-surface-variant">RUANG KERJASAMA</span>
             </div>
             <div>
-              <h1 className="font-headline text-headline-lg">Kelola tim dan temukan rekan yang tepat</h1>
-              <p className="mt-2 max-w-xl font-body text-body-md text-light-on-surface-variant">
+              <h1 className="hero-title">Kelola tim dan temukan rekan yang tepat</h1>
+              <p className="hero-text mt-1">
                 Pantau kesempatan yang kamu kelola, tinjau pelamar, dan lihat tim yang sudah kamu ikuti.
               </p>
             </div>
@@ -142,22 +142,22 @@ export default function TeamsPage({ token, onLogout }) {
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
             </Link>
           </div>
-          <div className="flex flex-col justify-between gap-5 rounded-xl bg-light-primary-container p-6 text-white shadow-md sm:p-7 lg:col-span-5">
+          <div className="page-hero-side">
             <div className="flex items-center justify-between gap-3">
-              <span className="font-label text-label-md text-light-on-primary-container">RINGKASAN TIM</span>
+              <span className="hero-side-label">RINGKASAN TIM</span>
               <span className="material-symbols-outlined text-2xl" aria-hidden="true">groups</span>
             </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="rounded-md border border-white/15 bg-ink/20 p-4">
-                <p className="font-headline text-headline-lg tabular-nums">{ownedTeams.length}</p>
-                <p className="font-body text-body-sm text-light-on-primary-container">Kesempatan dikelola</p>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="hero-tile">
+                <p className="hero-stat">{ownedTeams.length}</p>
+                <p className="hero-side-text">Kesempatan dikelola</p>
               </div>
-              <div className="rounded-md border border-white/15 bg-ink/20 p-4">
-                <p className="font-headline text-headline-lg tabular-nums">{joinedTeams.length}</p>
-                <p className="font-body text-body-sm text-light-on-primary-container">Tim diikuti</p>
+              <div className="hero-tile">
+                <p className="hero-stat">{joinedTeams.length}</p>
+                <p className="hero-side-text">Tim diikuti</p>
               </div>
             </div>
-            <p className="font-body text-body-sm text-light-on-primary-container">Persetujuan pelamar akan menambahkan mereka ke daftar anggota tim.</p>
+            <p className="hero-side-text">Persetujuan pelamar akan menambahkan mereka ke daftar anggota tim.</p>
           </div>
         </section>
 

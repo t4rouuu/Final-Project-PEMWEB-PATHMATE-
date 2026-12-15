@@ -33,7 +33,7 @@ function initials(name = '') {
     .join('')
 }
 
-export default function ProfilePage({ token, onLogout }) {
+export default function ProfilePage({ token, onLogout, navbarUserName, onUserNameChange }) {
   const navigate = useNavigate()
   const [profile, setProfile] = useState(initialProfile)
   const [skills, setSkills] = useState([])
@@ -115,6 +115,8 @@ export default function ProfilePage({ token, onLogout }) {
       const result = await profileApi.update(token, payload)
       const user = result?.data || result?.user || result
       setProfile((current) => ({ ...current, ...user, semester: String(user.semester || current.semester) }))
+      // Perbarui inisial di Navbar setelah nama berhasil disimpan.
+      if (user.fullName) onUserNameChange(user.fullName)
       setMessage('Perubahan profil berhasil disimpan.')
     } catch (requestError) {
       setError(requestError.message || 'Profil gagal disimpan.')
@@ -181,9 +183,8 @@ export default function ProfilePage({ token, onLogout }) {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-light-surface font-body text-light-on-surface-variant">
-        <span className="mr-3 h-5 w-5 animate-spin rounded-full border-2 border-light-primary border-t-transparent" />
-        Memuat profil…
+      <div className="flex min-h-screen items-center justify-center bg-light-surface">
+        <p className="loading-text">Memuat profil…</p>
       </div>
     )
   }
@@ -192,62 +193,35 @@ export default function ProfilePage({ token, onLogout }) {
   const userSkills = skills || []
 
   return (
-    <div className="profile-page relative flex min-h-screen flex-col overflow-clip bg-light-surface text-light-on-surface">
-      <svg
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[980px] w-full text-light-surface-wave"
-        viewBox="0 0 1440 980"
-        fill="none"
-        preserveAspectRatio="none"
-      >
-        <path
-          d="M-120 200 C 160 40, 320 460, 580 300 C 820 150, 960 620, 1240 340 C 1380 200, 1480 90, 1560 140"
-          stroke="currentColor"
-          strokeWidth="190"
-          strokeLinecap="round"
-        />
-        <circle cx="1320" cy="760" r="240" fill="currentColor" opacity=".65" />
-        <circle cx="110" cy="860" r="180" fill="currentColor" opacity=".45" />
-      </svg>
+    <div className="page-shell">
+      <Navbar onLogout={logout} userName={navbarUserName} />
 
-      <Navbar onLogout={logout} />
-
-      <main className="page-container relative z-10 flex-1">
-        <section className="relative flex flex-col justify-between gap-6 overflow-hidden rounded-xl bg-light-primary-container p-8 text-white shadow-md md:flex-row md:items-center">
-          <svg
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-12 -right-12 h-64 w-64 text-white opacity-10"
-            viewBox="0 0 200 200"
-            fill="none"
-          >
-            <circle cx="100" cy="100" r="90" fill="currentColor" />
-          </svg>
-          <div className="relative z-10 flex items-center gap-5">
-            <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-white font-headline text-headline-lg text-light-primary">
+      <main className="page-container">
+        <section className="page-hero">
+          <div className="page-hero-main flex-row flex-wrap items-center gap-5">
+            <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-light-primary font-headline text-headline-md text-white">
               {initials(userName) || 'S'}
             </span>
-            <div className="flex flex-col gap-1">
+            <div className="flex min-w-0 flex-col gap-1">
               <div className="flex flex-wrap items-center gap-2.5">
-                <h1 className="font-headline text-headline-lg">{userName}</h1>
-                <span className="rounded-full bg-success-container px-2.5 py-0.5 font-label text-label-md text-on-success-container">
+                <h1 className="hero-title">{userName}</h1>
+                <span className="badge-success">
                   MAHASISWA
                 </span>
               </div>
-              <p className="font-body text-body-md text-light-on-primary-container">
+              <p className="font-body text-body-md text-light-on-surface-variant">
                 {[profile.department, profile.semester && `Semester ${profile.semester}`]
                   .filter(Boolean)
                   .join(' · ') || 'Lengkapi profil akademikmu'}
               </p>
-              <span className="font-mono text-mono-md text-light-on-primary-container">
+              <span className="break-all font-mono text-mono-md text-light-on-surface-variant">
                 {profile.email}
               </span>
             </div>
           </div>
-          <div className="relative z-10 flex items-center gap-3 self-start rounded-md border border-white/20 bg-ink/80 px-5 py-3 text-white md:self-auto">
-            <div>
-              <p className="font-headline text-headline-md tabular-nums">{userSkills.length}</p>
-              <p className="font-body text-body-sm text-light-on-primary-container">Skill terdaftar</p>
-            </div>
+          <div className="page-hero-side justify-center">
+            <p className="hero-stat">{userSkills.length}</p>
+            <p className="hero-side-text">Skill terdaftar</p>
           </div>
         </section>
 
@@ -341,7 +315,7 @@ export default function ProfilePage({ token, onLogout }) {
               className="card overflow-hidden"
             >
               <SectionHeader title="Skill Saya" icon="construction">
-                <span className="rounded-full bg-light-secondary-container px-2.5 py-0.5 font-mono text-mono-md text-light-on-secondary-container">
+                <span className="badge-info">
                   {userSkills.length} skills
                 </span>
               </SectionHeader>
@@ -363,7 +337,7 @@ export default function ProfilePage({ token, onLogout }) {
                             aria-label={`Hapus skill ${skill.name}`}
                             disabled={removingId === (skill.skillId ?? skill.id)}
                             onClick={() => removeSkill(skill)}
-                            className="inline-flex items-center justify-center rounded-full p-0.5 hover:bg-white disabled:opacity-50"
+                            className="chip-remove"
                           >
                             <span className="material-symbols-outlined text-sm" aria-hidden="true">
                               close

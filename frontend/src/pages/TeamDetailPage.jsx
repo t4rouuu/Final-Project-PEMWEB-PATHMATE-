@@ -75,7 +75,7 @@ function ApplicationRow({ application, pendingId, onStartReview, onOpen }) {
   )
 }
 
-export default function TeamDetailPage({ token, onLogout }) {
+export default function TeamDetailPage({ token, onLogout, userName }) {
   const { opportunityId } = useParams()
   const [team, setTeam] = useState(null)
   const [applications, setApplications] = useState([])
@@ -224,7 +224,7 @@ export default function TeamDetailPage({ token, onLogout }) {
 
   return (
     <div className="page-shell">
-      <Navbar onLogout={onLogout} />
+      <Navbar onLogout={onLogout} userName={userName} />
       <main className="page-container">
         <Link to="/teams" className="back-link">
           ← Kembali ke daftar tim
@@ -235,29 +235,29 @@ export default function TeamDetailPage({ token, onLogout }) {
 
         {!loading && team && (
           <>
-            <section className="grid items-stretch gap-6 lg:grid-cols-12">
-              <div className="flex flex-col justify-between gap-5 rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-6 shadow-sm sm:p-7 lg:col-span-7">
+            <section className="page-hero">
+              <div className="page-hero-main">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <span className="rounded-full bg-light-secondary-container px-3 py-1 font-label text-label-md text-light-on-secondary-container">PENGELOLAAN TIM &amp; LAMARAN</span>
+                  <span className="hero-eyebrow">PENGELOLAAN TIM &amp; LAMARAN</span>
                   <span className="font-mono text-mono-md text-light-on-surface-variant">{team.isOwner ? 'TAMPILAN PEMILIK' : 'TAMPILAN ANGGOTA'}</span>
                 </div>
                 <div>
                   <div className="mb-3 flex flex-wrap gap-2">
                     <span className="chip">{team.category}</span>
-                    <span className={`rounded-full px-2.5 py-0.5 font-label text-label-md font-bold ${team.status === 'OPEN' ? 'bg-success-container text-on-success-container' : 'bg-light-surface-container text-light-on-surface-variant'}`}>{team.status === 'OPEN' ? 'Dibuka' : 'Ditutup'}</span>
-                    {team.isFull && <span className="rounded-full bg-warning-container px-2.5 py-0.5 font-label text-label-md font-bold text-on-warning-container">Penuh</span>}
+                    <span className={team.status === 'OPEN' ? 'badge-success' : 'badge-neutral'}>{team.status === 'OPEN' ? 'Dibuka' : 'Ditutup'}</span>
+                    {team.isFull && <span className="badge-warning">Penuh</span>}
                   </div>
-                  <h1 className="font-headline text-headline-lg">{team.title}</h1>
+                  <h1 className="hero-title">{team.title}</h1>
                   <p className="mt-2 font-body text-body-md text-light-on-surface-variant">Pemilik: {team.owner.fullName}</p>
                 </div>
               </div>
-              <div className="flex flex-col justify-between gap-4 rounded-xl bg-light-primary-container p-6 text-white shadow-md sm:p-7 lg:col-span-5">
+              <div className="page-hero-side">
                 <div className="flex items-center justify-between gap-3">
-                  <span className="font-label text-label-md text-light-on-primary-container">KAPASITAS TIM</span>
-                  <span className="rounded-full bg-success-container px-3 py-0.5 font-label text-label-md text-on-success-container">{team.isFull ? 'PENUH' : team.status === 'OPEN' ? 'DIBUKA' : 'DITUTUP'}</span>
+                  <span className="hero-side-label">KAPASITAS TIM</span>
+                  <span className={team.isFull ? 'badge-warning' : team.status === 'OPEN' ? 'badge-success' : 'badge-neutral'}>{team.isFull ? 'PENUH' : team.status === 'OPEN' ? 'DIBUKA' : 'DITUTUP'}</span>
                 </div>
                 <div>
-                  <p className="font-headline text-headline-md">{team.maxMembers === null ? 'Slot tidak dibatasi' : `${team.approvedCount} / ${team.maxMembers} terisi`}</p>
+                  <p className="font-headline text-headline-md text-white">{team.maxMembers === null ? 'Slot tidak dibatasi' : `${team.approvedCount} / ${team.maxMembers} terisi`}</p>
                   <p className="mt-1 font-mono text-mono-md text-light-on-primary-container">{capacityText(team)}</p>
                 </div>
                 {team.maxMembers !== null && (
@@ -265,7 +265,7 @@ export default function TeamDetailPage({ token, onLogout }) {
                     <div className="progress-fill h-full rounded-full bg-success-container" style={{ width: `${Math.min((team.approvedCount / team.maxMembers) * 100, 100)}%` }} />
                   </div>
                 )}
-                <p className="font-body text-body-sm text-light-on-primary-container">Ukuran tim: {team.roster.length} orang. Pemilik tidak memakai slot.</p>
+                <p className="hero-side-text">Ukuran tim: {team.roster.length} orang. Pemilik tidak memakai slot.</p>
               </div>
             </section>
 
@@ -281,7 +281,7 @@ export default function TeamDetailPage({ token, onLogout }) {
                       <span className="font-body text-body-md text-light-on-surface-variant">{applications.length} lamaran</span>
                     </div>
                     {team.isFull && (
-                      <p className="border-b border-light-surface-container-high bg-amber-50 px-6 py-3 font-body text-body-md text-amber-900">
+                      <p className="border-b border-light-surface-container-high bg-warning-container px-6 py-3 font-body text-body-md text-on-warning-container">
                         Kuota anggota sudah penuh. Lamaran yang tersisa masih dapat direview atau ditolak, tetapi tidak dapat diterima.
                       </p>
                     )}
@@ -345,7 +345,7 @@ export default function TeamDetailPage({ token, onLogout }) {
                         <p className="truncate font-body text-body-md font-semibold">{entry.user.fullName}</p>
                         <p className="meta-text truncate">{entry.user.department || 'Jurusan belum diisi'}</p>
                       </div>
-                      <span className={`rounded-full px-2.5 py-0.5 font-label text-label-md font-bold ${entry.role === 'OWNER' ? 'bg-light-primary text-white' : 'bg-success-container text-on-success-container'}`}>
+                      <span className={entry.role === 'OWNER' ? 'badge-primary' : 'badge-success'}>
                         {entry.role === 'OWNER' ? 'Pemilik' : 'Anggota'}
                       </span>
                     </li>
