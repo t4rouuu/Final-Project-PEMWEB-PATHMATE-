@@ -630,7 +630,7 @@ export default function OpportunitiesPage({ token, onLogout }) {
                   </p>
                 ) : selected.status === 'OPEN' ? (
                   <>
-                    <label className="form-label" htmlFor="application-cv">Nama atau tautan file CV <span aria-hidden="true">*</span></label>
+                    <label className="form-label" htmlFor="application-cv">Nama atau tautan file CV <span aria-hidden="true"></span></label>
                     <input id="application-cv" className={`${inputClass} mt-2`} type="text" maxLength="1000" required value={applicationCvReference} onChange={(event) => setApplicationCvReference(event.target.value)} placeholder="Contoh: CV_Nama.pdf atau tautan CV" />
                     <button type="submit" className={`${buttonClass} mt-4`}>Kirim lamaran</button>
                   </>
