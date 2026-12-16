@@ -198,7 +198,7 @@ export default function ProfilePage({ token, onLogout, navbarUserName, onUserNam
 
       <main className="page-container">
         <section className="page-hero">
-          <div className="page-hero-main flex-row flex-wrap items-center gap-5">
+          <div className="page-hero-main flex-row flex-wrap items-center justify-start gap-5">
             <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-light-primary font-headline text-headline-md text-white">
               {initials(userName) || 'S'}
             </span>

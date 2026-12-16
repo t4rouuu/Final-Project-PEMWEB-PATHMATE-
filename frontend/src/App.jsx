@@ -12,7 +12,8 @@ import { profileApi } from './services/api.js'
 
 export default function App() {
   const [token, setToken] = useState(
-    () => localStorage.getItem('pathmate_token') || sessionStorage.getItem('pathmate_token'),
+    () => localStorage.getItem('pathmate_token') || 
+    sessionStorage.getItem('pathmate_token'),
   )
 
   // Nama pengguna yang sedang login, untuk inisial avatar di Navbar.
